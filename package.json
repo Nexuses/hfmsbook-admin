@@ -16,7 +16,7 @@
     "formidable": "^3.5.4",
     "jquery": "^4.0.0",
     "mongodb": "^7.3.0",
-    "next": "^15.5.4",
+    "next": "^15.5.29",
     "nodemailer": "^9.0.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
