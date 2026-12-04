@@ -128,7 +128,9 @@ export default function AdminPageEditor({ email, page: initialPage }: EditorProp
     }
   }
 
-  saveRef.current = () => savePage()
+  useEffect(() => {
+    saveRef.current = () => savePage()
+  })
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

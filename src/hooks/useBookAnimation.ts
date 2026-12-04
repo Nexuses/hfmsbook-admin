@@ -77,7 +77,7 @@ export function useBookAnimation(
     let lastSyncedPage = 1
     let lastSyncedSpread = -2
     let pendingPage: number | null = null
-    let pendingAnimate = false
+    const pendingAnimate = false
     const FLIP_ANIM_MS = reducedMotion ? 0 : 1000
 
     function showFlipbook() {

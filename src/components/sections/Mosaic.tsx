@@ -49,9 +49,10 @@ export function Mosaic({ cmsData }: { cmsData?: MosaicCmsData } = {}) {
     lede: cmsData?.heading?.lede || MOSAIC_HEADING.lede,
   }
 
+  const cmsPhotos = cmsData?.photos
   const columns = useMemo(() => {
-    if (!Array.isArray(cmsData?.photos)) return MOSAIC_COLS
-    const photos = cmsData.photos
+    if (!Array.isArray(cmsPhotos)) return MOSAIC_COLS
+    const photos = cmsPhotos
       .map((photo) => ({
         src: photo.src || '',
         alt: photo.alt || '',
@@ -59,7 +60,7 @@ export function Mosaic({ cmsData }: { cmsData?: MosaicCmsData } = {}) {
       }))
       .filter((photo) => photo.src || photo.youtubeId)
     return chunkPhotos(photos)
-  }, [cmsData?.photos])
+  }, [cmsPhotos])
 
   const showCursorHint = (event: MouseEvent<HTMLElement>) => {
     setCursorHint({

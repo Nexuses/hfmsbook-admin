@@ -40,7 +40,7 @@ export default function AdminSettingsPage({ email, settings: initial }: Settings
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const savedSnapshot = useRef(
+  const [savedSnapshot, setSavedSnapshot] = useState(() =>
     snapshotOf({
       navLinks: initial.navLinks,
       footerLinks: initial.footerLinks,
@@ -52,8 +52,8 @@ export default function AdminSettingsPage({ email, settings: initial }: Settings
 
   const dirty = useMemo(
     () =>
-      snapshotOf({ navLinks, footerLinks, socialLinks, communitySignup }) !== savedSnapshot.current,
-    [navLinks, footerLinks, socialLinks, communitySignup],
+      snapshotOf({ navLinks, footerLinks, socialLinks, communitySignup }) !== savedSnapshot,
+    [navLinks, footerLinks, socialLinks, communitySignup, savedSnapshot],
   )
 
   useEffect(() => {
@@ -85,12 +85,14 @@ export default function AdminSettingsPage({ email, settings: initial }: Settings
       setFooterLinks(data.settings.footerLinks)
       setSocialLinks(data.settings.socialLinks)
       setCommunitySignup(data.settings.communitySignup)
-      savedSnapshot.current = snapshotOf({
-        navLinks: data.settings.navLinks,
-        footerLinks: data.settings.footerLinks,
-        socialLinks: data.settings.socialLinks,
-        communitySignup: data.settings.communitySignup,
-      })
+      setSavedSnapshot(
+        snapshotOf({
+          navLinks: data.settings.navLinks,
+          footerLinks: data.settings.footerLinks,
+          socialLinks: data.settings.socialLinks,
+          communitySignup: data.settings.communitySignup,
+        }),
+      )
       setMessage('Settings saved. Navigation and footer update on the next page load (no deploy).')
     } catch {
       setError('Save failed.')
@@ -99,7 +101,9 @@ export default function AdminSettingsPage({ email, settings: initial }: Settings
     }
   }
 
-  saveRef.current = saveSettings
+  useEffect(() => {
+    saveRef.current = saveSettings
+  })
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -232,7 +236,8 @@ export default function AdminSettingsPage({ email, settings: initial }: Settings
                                 ],
                           })
                         } else {
-                          const { children: _drop, ...rest } = item
+                          const rest = { ...item }
+                          delete rest.children
                           update({ ...rest, children: undefined, href: item.href === '#' ? '/' : item.href })
                         }
                       }}

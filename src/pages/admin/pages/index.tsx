@@ -2,7 +2,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import type { GetServerSideProps } from 'next'
 import { useRouter } from 'next/router'
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { AdminChrome } from '@/components/admin/AdminChrome'
 import { PAGE_TEMPLATES } from '@/lib/cms/blocks'
 import { requireAdminPage, type AdminSessionProps } from '@/lib/cms/adminGuard'
@@ -37,19 +37,15 @@ export default function AdminPagesPage({ email, pages: initialPages }: PagesProp
   const [pages, setPages] = useState(initialPages)
   const [title, setTitle] = useState('')
   const [slug, setSlug] = useState('')
-  const [template, setTemplate] = useState<CmsPageTemplate>('blank')
+  const [template, setTemplate] = useState<CmsPageTemplate>(
+    router.query.focus === 'event' ? 'event' : 'blank',
+  )
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | CmsPageStatus>('all')
   const [templateFilter, setTemplateFilter] = useState<'all' | CmsPageTemplate>('all')
   const [actionId, setActionId] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (router.query.focus === 'event') {
-      setTemplate('event')
-    }
-  }, [router.query.focus])
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
