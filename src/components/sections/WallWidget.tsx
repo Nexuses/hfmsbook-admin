@@ -78,13 +78,28 @@ function DraggableNote({ note, boardRef, onMove }: DraggableNoteProps) {
   )
 }
 
-export function WallWidget() {
+export type WallCmsData = {
+  kicker?: string
+  titleLead?: string
+  titleHighlight?: string
+  intro?: string
+  countSuffix?: string
+}
+
+export function WallWidget({ cmsData }: { cmsData?: WallCmsData } = {}) {
   const boardRef = useRef<HTMLDivElement>(null)
   const [notes, setNotes] = useState<WallNote[]>(() => scatterWallNotes(createSeedNotes()))
   const [count, setCount] = useState(WALL_SEED.length)
   const [word, setWord] = useState('')
   const [name, setName] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const kicker = cmsData?.kicker?.trim() || 'The Humans First Wall'
+  const titleLead = cmsData?.titleLead?.trim() || 'What part of being human'
+  const titleHighlight = cmsData?.titleHighlight?.trim() || 'will you never give up?'
+  const intro =
+    cmsData?.intro?.trim() ||
+    'You probably already know. Add it to the wall, beside hundreds who felt the same.'
+  const countSuffix = cmsData?.countSuffix?.trim() || 'answers and counting across India.'
 
   useEffect(() => {
     let cancelled = false
@@ -174,13 +189,13 @@ export function WallWidget() {
   return (
     <section className="hf-wall-widget post-scroll-reveal" id="wall" data-hf-wall aria-label="The Humans First Wall">
       <div className="hf-wall-wrap">
-        <p className="hf-wall-kicker reveal reveal-from-bottom">The Humans First Wall</p>
+        <p className="hf-wall-kicker reveal reveal-from-bottom">{kicker}</p>
         <h2 className="display hf-wall-q reveal reveal-from-bottom" style={revealDelay(60)}>
-          <span className="hf-wall-q-lead">What part of being human</span>
-          <span className="hand-highlight">will you never give up?</span>
+          <span className="hf-wall-q-lead">{titleLead}</span>
+          <span className="hand-highlight">{titleHighlight}</span>
         </h2>
         <p className="hf-wall-intro reveal reveal-from-bottom" style={revealDelay(120)}>
-          You probably already know. Add it to the wall, beside hundreds who felt the same.
+          {intro}
         </p>
 
         <div className="whiteboard reveal reveal-from-bottom" ref={boardRef} data-hf-wall-board style={revealDelay(180)}>
@@ -225,7 +240,7 @@ export function WallWidget() {
         </div>
 
         <p className="hf-wall-count reveal reveal-from-bottom" style={revealDelay(300)}>
-          <b data-hf-wall-count>{count}</b> answers and counting across India.
+          <b data-hf-wall-count>{count}</b> {countSuffix}
         </p>
       </div>
     </section>

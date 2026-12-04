@@ -1,17 +1,39 @@
 import Link from 'next/link'
-import { CITIES_HEADING, ORDERED_CITIES, getEventDayOfWeek } from '../../data/cities'
+import {
+  CITIES_HEADING,
+  ORDERED_CITIES,
+  getEventDayOfWeek,
+  type City,
+} from '../../data/cities'
 import { getEventRecapByCity } from '../../data/eventRecaps'
 import { revealStagger } from '../../utils/reveal'
 import { CityCardCountdown } from './CityCardCountdown'
 
-export function Cities() {
+type CitiesCmsData = {
+  heading?: {
+    titleLead?: string
+    titleHighlight?: string
+    subtitle?: string
+  }
+  cities?: City[]
+}
+
+export function Cities({ cmsData }: { cmsData?: CitiesCmsData } = {}) {
+  const heading = {
+    titleLead: cmsData?.heading?.titleLead || CITIES_HEADING.titleLead,
+    titleHighlight: cmsData?.heading?.titleHighlight || CITIES_HEADING.titleHighlight,
+    subtitle: cmsData?.heading?.subtitle || CITIES_HEADING.subtitle,
+  }
+  // CMS order is intentional. Empty array means intentionally cleared — do not resurrect defaults.
+  const cities = Array.isArray(cmsData?.cities) ? cmsData.cities : ORDERED_CITIES
+
   return (
     <section className="section cities-section post-scroll-reveal" id="cities-cards">
       <div className="wrap">
         <div className="cities-head reveal reveal-from-bottom">
           <h2 className="display">
             {(() => {
-              const lead = CITIES_HEADING.titleLead
+              const lead = heading.titleLead
               const name = 'Vineet Nayar'
               if (lead.includes(name)) {
                 const parts = lead.split(name)
@@ -26,13 +48,13 @@ export function Cities() {
 
               return lead
             })()}
-            <span className="hand-highlight">{CITIES_HEADING.titleHighlight}</span>
+            <span className="hand-highlight">{heading.titleHighlight}</span>
           </h2>
-          <p className="cities-head-note">{CITIES_HEADING.subtitle}</p>
+          <p className="cities-head-note">{heading.subtitle}</p>
         </div>
 
         <div className="city-cards">
-          {ORDERED_CITIES.map((city, index) => {
+          {cities.map((city, index) => {
             const recap = getEventRecapByCity(city.city)
 
             return (

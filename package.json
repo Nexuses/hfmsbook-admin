@@ -7,10 +7,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "seed:admin": "node scripts/seed-admin.mjs",
+    "seed:cms": "node scripts/seed-cms.mjs",
     "build:flipbook-demo": "node scripts/build-flipbook-demo.mjs"
   },
   "dependencies": {
     "@types/jquery": "^4.0.1",
+    "formidable": "^3.5.4",
     "jquery": "^4.0.0",
     "mongodb": "^7.3.0",
     "next": "^15.5.4",
@@ -22,6 +25,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@types/formidable": "^3.5.1",
     "@types/node": "^24.12.3",
     "@types/nodemailer": "^8.0.1",
     "@types/react": "^19.2.14",

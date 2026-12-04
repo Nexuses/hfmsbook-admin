@@ -1,21 +1,41 @@
 import { useState } from 'react'
 import { MANIFESTO_LINES } from '../../data/manifesto'
 
-export function Manifesto() {
+export type ManifestoCmsData = {
+  eyebrow?: string
+  titleLead?: string
+  titleHighlight?: string
+  lines?: Array<{
+    id?: string
+    title?: string
+    subtitle?: string
+  }>
+}
+
+export function Manifesto({ cmsData }: { cmsData?: ManifestoCmsData } = {}) {
   const [activeIndex, setActiveIndex] = useState(0)
+  const eyebrow = cmsData?.eyebrow?.trim() || 'This is not a book launch'
+  const titleLead = cmsData?.titleLead?.trim() || 'What we refuse to give up'
+  const titleHighlight = cmsData?.titleHighlight?.trim() || 'in the age of AI.'
+  const lines = Array.isArray(cmsData?.lines)
+    ? cmsData.lines.map((line) => ({
+        title: line.title || '',
+        subtitle: line.subtitle || '',
+      }))
+    : MANIFESTO_LINES
 
   return (
     <section className="section manifesto" id="manifesto">
       <div className="wrap manifesto-wrap">
-        <p className="eyebrow reveal">This is not a book launch</p>
+        <p className="eyebrow reveal">{eyebrow}</p>
         <h2 className="display reveal manifesto-title">
-          <span className="heading-lead">What we refuse to give up</span>
-          <span className="hand-highlight">in the age of AI.</span>
+          <span className="heading-lead">{titleLead}</span>
+          <span className="hand-highlight">{titleHighlight}</span>
         </h2>
         <div className="manifesto-lines" data-manifesto>
-          {MANIFESTO_LINES.map((line, index) => (
+          {lines.map((line, index) => (
             <button
-              key={line.title}
+              key={`${line.title}-${index}`}
               type="button"
               className={`manifesto-line reveal${index === activeIndex ? ' active' : ''}`}
               onMouseEnter={() => setActiveIndex(index)}

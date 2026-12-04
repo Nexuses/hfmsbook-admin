@@ -1,5 +1,5 @@
-import { useState, type MouseEvent } from 'react'
-import { MOSAIC_COLS, MOSAIC_HEADING } from '../../data/mosaic'
+import { useMemo, useState, type MouseEvent } from 'react'
+import { MOSAIC_COLS, MOSAIC_HEADING, type MosaicPhoto } from '../../data/mosaic'
 import { useModal } from '../../context/ModalContext'
 import { revealDelay, revealStagger } from '../../utils/reveal'
 
@@ -13,13 +13,53 @@ function MosaicPlayIcon() {
   )
 }
 
-export function Mosaic() {
+function chunkPhotos(photos: MosaicPhoto[], columns = 6): MosaicPhoto[][] {
+  const cols: MosaicPhoto[][] = Array.from({ length: columns }, () => [])
+  photos.forEach((photo, index) => {
+    cols[index % columns].push(photo)
+  })
+  return cols.filter((column) => column.length > 0)
+}
+
+export type MosaicCmsData = {
+  heading?: {
+    titleLead?: string
+    titleHighlight?: string
+    lede?: string
+  }
+  photos?: Array<{
+    id?: string
+    src?: string
+    alt?: string
+    youtubeId?: string
+  }>
+}
+
+export function Mosaic({ cmsData }: { cmsData?: MosaicCmsData } = {}) {
   const { openYoutubeVideo } = useModal()
   const [cursorHint, setCursorHint] = useState<{ x: number; y: number; visible: boolean }>({
     x: 0,
     y: 0,
     visible: false,
   })
+
+  const heading = {
+    titleLead: cmsData?.heading?.titleLead || MOSAIC_HEADING.titleLead,
+    titleHighlight: cmsData?.heading?.titleHighlight || MOSAIC_HEADING.titleHighlight,
+    lede: cmsData?.heading?.lede || MOSAIC_HEADING.lede,
+  }
+
+  const columns = useMemo(() => {
+    if (!Array.isArray(cmsData?.photos)) return MOSAIC_COLS
+    const photos = cmsData.photos
+      .map((photo) => ({
+        src: photo.src || '',
+        alt: photo.alt || '',
+        youtubeId: photo.youtubeId || '',
+      }))
+      .filter((photo) => photo.src || photo.youtubeId)
+    return chunkPhotos(photos)
+  }, [cmsData?.photos])
 
   const showCursorHint = (event: MouseEvent<HTMLElement>) => {
     setCursorHint({
@@ -49,23 +89,20 @@ export function Mosaic() {
     <section className="mosaic-section post-scroll-reveal" id="mosaic">
       <div className="mosaic-heading">
         <h2 className="display reveal reveal-from-bottom">
-          <span className="heading-lead">{MOSAIC_HEADING.titleLead}</span>
-          <span className="hand-highlight">{MOSAIC_HEADING.titleHighlight}</span>
+          <span className="heading-lead">{heading.titleLead}</span>
+          <span className="hand-highlight">{heading.titleHighlight}</span>
         </h2>
         <p className="lede reveal reveal-from-bottom" style={revealDelay(80)}>
-          {MOSAIC_HEADING.lede}
+          {heading.lede}
         </p>
       </div>
 
-      <div
-        className="mosaic-grid"
-        onMouseLeave={hideCursorHint}
-      >
-        {MOSAIC_COLS.map((column, columnIndex) => (
+      <div className="mosaic-grid" onMouseLeave={hideCursorHint}>
+        {columns.map((column, columnIndex) => (
           <div key={columnIndex} className="mosaic-col">
             {column.map((photo, photoIndex) => (
               <button
-                key={photoIndex}
+                key={`${photo.youtubeId}-${photoIndex}`}
                 type="button"
                 className="mosaic-photo mosaic-photo-link reveal reveal-from-bottom"
                 aria-label={photo.alt}

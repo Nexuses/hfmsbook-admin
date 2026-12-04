@@ -87,7 +87,23 @@ function TestimonialTrack({ row }: { row: TestimonialRow }) {
   )
 }
 
-export function Testimonials() {
+type TestimonialsCmsData = {
+  heading?: {
+    titleLead?: string
+    titleHighlight?: string
+    lede?: string
+  }
+  rows?: TestimonialRow[]
+}
+
+export function Testimonials({ cmsData }: { cmsData?: TestimonialsCmsData } = {}) {
+  const heading = {
+    titleLead: cmsData?.heading?.titleLead || TESTIMONIALS_HEADING.titleLead,
+    titleHighlight: cmsData?.heading?.titleHighlight || TESTIMONIALS_HEADING.titleHighlight,
+    lede: cmsData?.heading?.lede || TESTIMONIALS_HEADING.lede,
+  }
+  const rows = Array.isArray(cmsData?.rows) ? cmsData.rows : TESTIMONIAL_ROWS
+
   return (
     <section className="tm-section post-scroll-reveal" id="testimonials" aria-label="Testimonials">
       <span className="tm-glow tm-glow--left" aria-hidden="true" />
@@ -95,16 +111,16 @@ export function Testimonials() {
 
       <div className="tm-head">
         <h2 className="display reveal reveal-from-bottom">
-          <span className="heading-lead">{TESTIMONIALS_HEADING.titleLead}</span>
-          <span className="hand-highlight">{TESTIMONIALS_HEADING.titleHighlight}</span>
+          <span className="heading-lead">{heading.titleLead}</span>
+          <span className="hand-highlight">{heading.titleHighlight}</span>
         </h2>
         <p className="lede reveal reveal-from-bottom" style={revealDelay(80)}>
-          {TESTIMONIALS_HEADING.lede}
+          {heading.lede}
         </p>
       </div>
 
       <div className="tm-rows">
-        {TESTIMONIAL_ROWS.map((row, index) => (
+        {rows.map((row, index) => (
           <div
             key={row.id}
             className="tm-row-reveal reveal reveal-from-bottom"

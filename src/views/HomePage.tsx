@@ -1,3 +1,4 @@
+import { CmsPageRenderer } from '@/components/cms/BlockRenderer'
 import { BookAnimation } from '@/components/sections/BookAnimation'
 import { Cities } from '@/components/sections/Cities'
 import { CityEvents } from '@/components/sections/CityEvents'
@@ -16,10 +17,11 @@ import { Sparks } from '@/components/sections/dormant/Sparks'
 import { Truth } from '@/components/sections/dormant/Truth'
 import { WallIframe } from '@/components/sections/dormant/WallIframe'
 import { FEATURES } from '@/data/site'
+import type { CmsBlock } from '@/lib/cms/types'
 
-export function HomePage() {
+function StaticHomeFallback() {
   return (
-    <main id="top">
+    <>
       <Hero />
       <BookAnimation />
       {FEATURES.movement && <Movement />}
@@ -37,6 +39,14 @@ export function HomePage() {
       <WallWidget />
       {FEATURES.testimonials && <Testimonials />}
       <Promise />
+    </>
+  )
+}
+
+export function HomePage({ layout }: { layout?: CmsBlock[] | null }) {
+  return (
+    <main id="top">
+      {layout?.length ? <CmsPageRenderer layout={layout} /> : <StaticHomeFallback />}
     </main>
   )
 }

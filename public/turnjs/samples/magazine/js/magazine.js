@@ -27,8 +27,83 @@ var PAGE_SOURCES = {
 	9: 'book-content-4-4.png'
 };
 
+var PAGE_OVERRIDES = {};
+var CONFIGURED_PAGE_COUNT = 9;
+
+function getConfiguredPageCount() {
+	if ($('.magazine').turn('is')) {
+		return $('.magazine').turn('pages') || CONFIGURED_PAGE_COUNT;
+	}
+	return CONFIGURED_PAGE_COUNT;
+}
+
 function getPageSrc(page) {
-	return BOOK_ASSET_BASE + PAGE_SOURCES[page];
+	if (PAGE_OVERRIDES[page]) {
+		return PAGE_OVERRIDES[page];
+	}
+	if (PAGE_SOURCES[page]) {
+		return BOOK_ASSET_BASE + PAGE_SOURCES[page];
+	}
+	// Fallback for extra CMS spreads without a static asset.
+	return PAGE_OVERRIDES[page] || BOOK_ASSET_BASE + 'book-content-4.png';
+}
+
+function refreshLoadedPageImages() {
+	var maxPages = getConfiguredPageCount();
+	for (var page = 1; page <= maxPages; page++) {
+		var src = getPageSrc(page);
+		$('.thumbnails .page-' + page).attr('src', src);
+	}
+
+	if (!$('.magazine').turn('is')) {
+		return;
+	}
+
+	var pageObjs = $('.magazine').data().pageObjs || {};
+	Object.keys(pageObjs).forEach(function(pageKey) {
+		var page = parseInt(pageKey, 10);
+		var el = pageObjs[pageKey];
+		if (!page || !el) return;
+		var $img = $(el).find('img').first();
+		if ($img.length) {
+			$img.attr('src', getPageSrc(page));
+		}
+	});
+}
+
+function applyPageOverrides(pagesMap) {
+	PAGE_OVERRIDES = {};
+	if (pagesMap && typeof pagesMap === 'object') {
+		Object.keys(pagesMap).forEach(function(key) {
+			var page = parseInt(key, 10);
+			var src = pagesMap[key];
+			if (!page || typeof src !== 'string' || !src) return;
+			PAGE_OVERRIDES[page] = src;
+		});
+	}
+	refreshLoadedPageImages();
+}
+
+function ensureMagazinePageCount(pageCount) {
+	var nextCount = Math.max(1, Math.round(pageCount || CONFIGURED_PAGE_COUNT));
+	CONFIGURED_PAGE_COUNT = nextCount;
+
+	if (!$('.magazine').turn('is')) {
+		return;
+	}
+
+	var current = $('.magazine').turn('pages');
+	if (current === nextCount) {
+		return;
+	}
+
+	try {
+		// turn.js removes trailing pages when shrinking; growing relies on `missing`.
+		$('.magazine').turn('pages', nextCount);
+		refreshLoadedPageImages();
+	} catch (err) {
+		// Older turn builds may not support pages setter mid-flight.
+	}
 }
 
 function addPage(page, book) {
@@ -322,7 +397,51 @@ function setupEmbedBridge() {
 		window.parent.postMessage({ type: 'hf-flipbook-advance' }, '*');
 	});
 
-	window.parent.postMessage({ type: 'hf-flipbook-ready' }, '*');
+	var pendingPageRequest = null;
+
+	function postReady() {
+		window.parent.postMessage({ type: 'hf-flipbook-ready' }, '*');
+	}
+
+	function applyPageRequest(request) {
+		if (!request || !$('.magazine').turn('is')) {
+			return false;
+		}
+
+		var maxPages = getConfiguredPageCount();
+		var page = Math.max(1, Math.min(maxPages, Math.round(request.page)));
+		var duration = request.animate ? 1000 : 0;
+		var current = $('.magazine').turn('page');
+
+		if (current === page) {
+			return true;
+		}
+
+		try {
+			$('.magazine').turn('disable', false);
+			$('.magazine').turn('stop');
+			$('.magazine').turn('options', { duration: duration });
+			$('.magazine').turn('page', page);
+			return true;
+		} catch (err) {
+			// Ignore turn errors while the magazine is still initializing.
+			return false;
+		}
+	}
+
+	function flushPendingPage() {
+		if (!pendingPageRequest) return;
+		if (applyPageRequest(pendingPageRequest)) {
+			pendingPageRequest = null;
+		}
+	}
+
+	// Announce ready more than once — parent listeners can attach after first post.
+	postReady();
+	window.setTimeout(postReady, 50);
+	window.setTimeout(postReady, 250);
+	window.setTimeout(flushPendingPage, 60);
+	window.setTimeout(flushPendingPage, 300);
 
 	window.addEventListener('message', function(event) {
 		var data = event.data;
@@ -330,31 +449,40 @@ function setupEmbedBridge() {
 			return;
 		}
 
-		if (!$('.magazine').turn('is')) {
+		if (data.type === 'hf-flipbook-ping') {
+			postReady();
+			flushPendingPage();
 			return;
 		}
 
 		if (data.type === 'hf-flipbook-set-page') {
-			var page = Math.max(1, Math.min(9, Math.round(data.page)));
-			var duration = data.animate ? 1000 : 0;
-			var current = $('.magazine').turn('page');
-
-			if (current === page) {
-				return;
-			}
-
-			try {
-				$('.magazine').turn('disable', false);
-				$('.magazine').turn('stop');
-				$('.magazine').turn('options', { duration: duration });
-				$('.magazine').turn('page', page);
-			} catch (err) {
-				// Ignore turn errors while the magazine is still initializing.
-			}
+			pendingPageRequest = {
+				page: data.page,
+				animate: Boolean(data.animate)
+			};
+			flushPendingPage();
+			return;
 		}
 
 		if (data.type === 'hf-flipbook-resize') {
-			resizeViewport();
+			if ($('.magazine').turn('is')) {
+				resizeViewport();
+			}
+			return;
+		}
+
+		if (data.type === 'hf-flipbook-set-pages') {
+			applyPageOverrides(data.pages);
+			return;
+		}
+
+		if (data.type === 'hf-flipbook-configure') {
+			if (typeof data.pageCount === 'number') {
+				ensureMagazinePageCount(data.pageCount);
+			}
+			if (data.pages) {
+				applyPageOverrides(data.pages);
+			}
 		}
 	});
 }

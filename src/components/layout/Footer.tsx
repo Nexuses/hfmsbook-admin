@@ -1,13 +1,17 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { LINKEDIN_INSIGHT_SCRIPT, LINKEDIN_PARTNER_ID } from '@/lib/analytics'
-import { ASSETS, FOOTER_LINKS, SITE } from '../../data/site'
+import { useSiteSettings } from '@/context/SiteSettingsContext'
+import { ASSETS, SITE } from '../../data/site'
 import { useModal } from '../../context/ModalContext'
 import { resolveNavHref } from '../../utils/nav'
 
 export function Footer() {
   const router = useRouter()
   const { openContact } = useModal()
+  const settings = useSiteSettings()
+  const explore = (settings.footerLinks || []).filter((link) => link.enabled !== false)
+  const social = (settings.socialLinks || []).filter((link) => link.enabled !== false)
 
   return (
     <footer className="footer">
@@ -24,31 +28,18 @@ export function Footer() {
         <div className="footer-links">
           <div>
             <h4>Quick Links</h4>
-            {FOOTER_LINKS.explore.map((link) =>
+            {explore.map((link) =>
               link.isExternal ? (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={link.labelHighlight ? 'footer-link-has-highlight' : undefined}
-                >
-                  {link.labelHighlight ? (
-                    <>
-                      {link.labelPrefix}{' '}
-                      <span className="footer-link-name">{link.labelHighlight}</span>
-                    </>
-                  ) : (
-                    link.label
-                  )}
+                <a key={link.id || link.href} href={link.href} target="_blank" rel="noopener noreferrer">
+                  {link.label}
                 </a>
               ) : link.isRoute ? (
-                <Link key={link.href} href={link.href}>
+                <Link key={link.id || link.href} href={link.href}>
                   {link.label}
                 </Link>
               ) : (
                 <a
-                  key={link.href}
+                  key={link.id || link.href}
                   href={resolveNavHref(link, router.pathname)}
                   data-section-link={link.sectionId}
                 >
@@ -59,8 +50,8 @@ export function Footer() {
           </div>
           <div>
             <h4>Stay Connected</h4>
-            {FOOTER_LINKS.social.map((link) => (
-              <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+            {social.map((link) => (
+              <a key={link.id || link.label} href={link.href} target="_blank" rel="noopener noreferrer">
                 {link.label}
               </a>
             ))}
@@ -72,10 +63,7 @@ export function Footer() {
       </div>
       <img className="footer-graphic" src={SITE.footerGraphicUrl} alt="Humans First footer graphic" />
       <p className="footer-copyright">{SITE.copyright}</p>
-      <script
-        // LinkedIn Insight Tag — also kept before </body> in _document.tsx
-        dangerouslySetInnerHTML={{ __html: LINKEDIN_INSIGHT_SCRIPT }}
-      />
+      <script dangerouslySetInnerHTML={{ __html: LINKEDIN_INSIGHT_SCRIPT }} />
       <noscript>
         <img
           height="1"

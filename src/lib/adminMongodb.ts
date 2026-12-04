@@ -1,0 +1,67 @@
+import dns from 'dns'
+import { MongoClient, type Db, type MongoClientOptions } from 'mongodb'
+
+// Prefer IPv4 first — Node 17+ can prefer IPv6 and break Atlas TLS on Windows.
+dns.setDefaultResultOrder('ipv4first')
+
+declare global {
+  // eslint-disable-next-line no-var
+  var _adminMongoClientPromise: Promise<MongoClient> | undefined
+}
+
+function getAdminMongoUri() {
+  const uri = process.env.MONGODB_URL?.trim()
+  if (!uri) {
+    throw new Error('Missing MONGODB_URL environment variable')
+  }
+
+  // Atlas SRV URIs are more reliable with explicit write concern params.
+  if (uri.includes('mongodb+srv://') && !uri.includes('?')) {
+    return `${uri.replace(/\/$/, '')}/?retryWrites=true&w=majority`
+  }
+  if (uri.includes('mongodb+srv://') && uri.endsWith('/')) {
+    return `${uri.slice(0, -1)}/?retryWrites=true&w=majority`
+  }
+  return uri
+}
+
+function getClientOptions(): MongoClientOptions {
+  return {
+    serverSelectionTimeoutMS: 20000,
+    connectTimeoutMS: 20000,
+    socketTimeoutMS: 45000,
+    maxPoolSize: 10,
+    // Force IPv4 — Windows + Atlas often fails TLS over IPv6 with
+    // "tlsv1 alert internal error" (OpenSSL alert 80).
+    family: 4,
+    tls: true,
+    retryWrites: true,
+  }
+}
+
+function connectAdminClient() {
+  const client = new MongoClient(getAdminMongoUri(), getClientOptions())
+  return client.connect().catch((error) => {
+    // Clear cached promise so the next request can retry a fresh handshake.
+    global._adminMongoClientPromise = undefined
+    throw error
+  })
+}
+
+function getAdminClientPromise(): Promise<MongoClient> {
+  if (process.env.NODE_ENV === 'development') {
+    if (!global._adminMongoClientPromise) {
+      global._adminMongoClientPromise = connectAdminClient()
+    }
+    return global._adminMongoClientPromise
+  }
+
+  return connectAdminClient()
+}
+
+export async function getAdminDb(): Promise<Db> {
+  const client = await getAdminClientPromise()
+  return client.db(process.env.ADMIN_DB_NAME || 'hfms_admin')
+}
+
+export const ADMIN_USERS_COLLECTION = 'admin_users'

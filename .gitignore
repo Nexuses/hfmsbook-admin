@@ -20,6 +20,10 @@ out
 # Local quarantine for unused assets (review/delete locally; never push)
 unused/
 
+# CMS uploads (keep folder, ignore binaries)
+public/uploads/cms/*
+!public/uploads/cms/.gitkeep
+
 # Build artifact
 tsconfig.tsbuildinfo
 

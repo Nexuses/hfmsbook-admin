@@ -2,8 +2,17 @@
   overflow: visible;
 }
 
-.hf-book-anim .hf-stage.is-pinned {
-  overflow: visible;
+.hf-book-anim .hf-stage.is-pinned,
+.hf-book-anim .hf-stage.is-ended {
+  overflow: visible !important;
+}
+
+.hf-book-anim .hf-stage.is-pinned .hf-circle,
+.hf-book-anim .hf-stage.is-pinned .hf-book-scene,
+.hf-book-anim .hf-stage.is-ended .hf-circle,
+.hf-book-anim .hf-stage.is-ended .hf-book-scene {
+  visibility: visible;
+  opacity: 1;
 }
 
 .hf-book-anim .hf-book-scene {

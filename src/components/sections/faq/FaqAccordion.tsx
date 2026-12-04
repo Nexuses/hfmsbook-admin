@@ -1,17 +1,18 @@
 import { useState } from 'react'
-import { FAQ_ITEMS } from '@/data/faq'
+import { FAQ_ITEMS, type FaqItem } from '@/data/faq'
 import { answerParagraphs, linkifyText } from '@/utils/linkifyText'
 
-export function FaqAccordion() {
+export function FaqAccordion({ items }: { items?: FaqItem[] }) {
+  const list = items?.length ? items : FAQ_ITEMS
   const initialOpen = Math.max(
     0,
-    FAQ_ITEMS.findIndex((item) => item.open),
+    list.findIndex((item) => item.open),
   )
   const [openIndex, setOpenIndex] = useState(initialOpen)
 
   return (
     <div className="hfms-faq-list">
-      {FAQ_ITEMS.map((item, index) => {
+      {list.map((item, index) => {
         const isOpen = index === openIndex
 
         return (

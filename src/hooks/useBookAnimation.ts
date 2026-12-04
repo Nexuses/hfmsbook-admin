@@ -2,9 +2,9 @@ import { useEffect, type RefObject } from 'react'
 import type { BookFlipbookHandle } from '../components/sections/book/BookFlipbookEmbed'
 import { FLIPBOOK_PAGE_IMAGES, FLIPBOOK_SPREADS } from '../data/flipbookPages'
 
-function mobileStepToPage(step: number) {
+function mobileStepToPage(step: number, spreadCount: number) {
   if (step <= 0) return 1
-  const spreadIdx = Math.min(step - 1, FLIPBOOK_SPREADS - 1)
+  const spreadIdx = Math.min(step - 1, spreadCount - 1)
   return 2 + spreadIdx * 2
 }
 
@@ -15,7 +15,16 @@ function sectionPageForSpread(spreadIdx: number) {
 export function useBookAnimation(
   rootRef: RefObject<HTMLElement | null>,
   flipbookRef: RefObject<BookFlipbookHandle | null>,
+  options?: {
+    spreadCount?: number
+    pageImages?: Record<number, string>
+    pageCount?: number
+  },
 ) {
+  const spreadCount = Math.max(1, options?.spreadCount ?? FLIPBOOK_SPREADS)
+  const pageImages = options?.pageImages
+  const pageCount = options?.pageCount
+
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
@@ -51,11 +60,12 @@ export function useBookAnimation(
       return
     }
 
-    const spreadCount = FLIPBOOK_SPREADS
     const mobileQuery = window.matchMedia('(max-width: 820px)')
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const imagesToPreload = pageImages || FLIPBOOK_PAGE_IMAGES
 
-    Object.values(FLIPBOOK_PAGE_IMAGES).forEach((src) => {
+    Object.values(imagesToPreload).forEach((src) => {
+      if (!src) return
       const preload = new Image()
       preload.src = src
     })
@@ -80,11 +90,19 @@ export function useBookAnimation(
       flipbookHostEl.style.pointerEvents = 'none'
     }
 
-    function flushPendingPage() {
-      const flipbook = flipbookRef.current
-      if (!flipbook?.isReady() || pendingPage === null) return
+    function postFlipbookPage(page: number, animate: boolean) {
+      // Direct iframe post avoids React ready-state races with the embed bridge.
+      const iframe = flipbookHostEl.querySelector('iframe') as HTMLIFrameElement | null
+      iframe?.contentWindow?.postMessage(
+        { type: 'hf-flipbook-set-page', page, animate },
+        '*',
+      )
+      flipbookRef.current?.setPage(page, animate)
+    }
 
-      flipbook.setPage(pendingPage, pendingAnimate)
+    function flushPendingPage() {
+      if (pendingPage === null) return
+      postFlipbookPage(pendingPage, pendingAnimate)
       lastSyncedPage = pendingPage
       pendingPage = null
     }
@@ -97,42 +115,33 @@ export function useBookAnimation(
 
     function getTargetPage(coverOpen: boolean, readP: number, mobileMode: boolean) {
       if (!coverOpen) return 1
-      if (mobileMode) return mobileStepToPage(mobileStep)
+      if (mobileMode) return mobileStepToPage(mobileStep, spreadCount)
       const spreadIdx = Math.min(spreadCount - 1, Math.floor(readP * spreadCount))
       return sectionPageForSpread(spreadIdx)
     }
 
     function syncFlipbook(coverOpen: boolean, readP: number, mobileMode: boolean, animate = false) {
-      const flipbook = flipbookRef.current
       const spreadIdx = getSpreadIdx(coverOpen, readP, mobileMode)
       const targetPage = getTargetPage(coverOpen, readP, mobileMode)
 
       if (!coverOpen) {
         lastSyncedSpread = -1
         if (lastSyncedPage !== 1) {
-          if (flipbook?.isReady()) {
-            flipbook.setPage(1, false)
-            lastSyncedPage = 1
-          } else {
-            pendingPage = 1
-            pendingAnimate = false
-          }
+          postFlipbookPage(1, false)
+          lastSyncedPage = 1
         }
+        pendingPage = null
         return
       }
-
-      if (targetPage === lastSyncedPage) return
 
       const sectionChanged = spreadIdx !== lastSyncedSpread
       const shouldAnimate = animate || (!mobileMode && sectionChanged && FLIP_ANIM_MS > 0)
 
-      if (!flipbook?.isReady()) {
-        pendingPage = targetPage
-        pendingAnimate = shouldAnimate
+      if (targetPage === lastSyncedPage && !sectionChanged) {
         return
       }
 
-      flipbook.setPage(targetPage, shouldAnimate)
+      postFlipbookPage(targetPage, shouldAnimate)
       lastSyncedPage = targetPage
       lastSyncedSpread = spreadIdx
       pendingPage = null
@@ -848,5 +857,5 @@ export function useBookAnimation(
       window.clearTimeout(resizeTimer)
       cancelAnimationFrame(mobileAnimRaf)
     }
-  }, [flipbookRef, rootRef])
+  }, [flipbookRef, pageCount, pageImages, rootRef, spreadCount])
 }

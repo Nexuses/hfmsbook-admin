@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSiteSettings } from '@/context/SiteSettingsContext'
 import { FEATURES, JOIN_CITY_OPTIONS } from '../../data/site'
 import { useModal } from '../../context/ModalContext'
 
@@ -7,10 +8,16 @@ const SUCCESS_CLOSE_MS = 5000
 
 export function JoinModal() {
   const { joinOpen, closeJoin } = useModal()
+  const { communitySignup } = useSiteSettings()
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const formOpenedAtRef = useRef(0)
+  const eyebrow = communitySignup?.ctaLabel || 'Join the movement'
+  const heading = communitySignup?.heading || 'Save your seat.'
+  const body =
+    communitySignup?.body ||
+    'Six cities. Free, public and limited. Tell us where to keep a place for you.'
 
   const handleClose = useCallback(() => {
     closeJoin()
@@ -135,11 +142,11 @@ export function JoinModal() {
         <button className="modal-close" type="button" aria-label="Close" onClick={handleClose}>
           ×
         </button>
-        <p className="eyebrow">Join the movement</p>
+        <p className="eyebrow">{eyebrow}</p>
         <h2 id="joinModalTitle" className="join-title">
-          Save your seat.
+          {heading}
         </h2>
-        <p className="join-sub">Six cities. Free, public and limited. Tell us where to keep a place for you.</p>
+        <p className="join-sub">{body}</p>
 
         <div className="join-form-area">
           {submitting ? (

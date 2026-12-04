@@ -24,6 +24,8 @@ export const FEATURES = {
   bookPage: true,
   /** Seat reservation modal + /api/join. Keep off while event registration is not live. */
   eventJoin: false,
+  /** Book section “What it is” CTA + cards. Hidden on site and in admin until ready. */
+  bookWhatItIs: false,
 } as const
 
 export type NavLinkItem = {

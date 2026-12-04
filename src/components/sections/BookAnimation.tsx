@@ -1,16 +1,28 @@
-import { useRef, type CSSProperties } from 'react'
+import { useMemo, useRef, type CSSProperties } from 'react'
 import { BookFlipbookEmbed, type BookFlipbookHandle } from './book/BookFlipbookEmbed'
-import { BOOK_BLOCKS, BOOK_PANELS } from '../../data/bookPages'
+import { FEATURES } from '@/data/site'
+import {
+  buildFlipbookPageImages,
+  resolveBookAnimationData,
+  type BookAnimationCmsData,
+} from '@/lib/cms/bookDefaults'
 import { useBookAnimation } from '../../hooks/useBookAnimation'
 
-export function BookAnimation() {
+export function BookAnimation({ cmsData }: { cmsData?: BookAnimationCmsData } = {}) {
   const rootRef = useRef<HTMLElement>(null)
   const flipbookRef = useRef<BookFlipbookHandle>(null)
-  useBookAnimation(rootRef, flipbookRef)
+  const data = useMemo(() => resolveBookAnimationData(cmsData), [cmsData])
+  const pageImages = useMemo(() => buildFlipbookPageImages(data), [data])
+  const spreadCount = Math.max(1, data.panels.length)
+  const flipbookPageCount = 1 + spreadCount * 2
+  // Keep scroll distance proportional to panel count (4 panels ≈ 860vh).
+  const trackHeightVh = Math.max(860, 200 + spreadCount * 165)
+
+  useBookAnimation(rootRef, flipbookRef, { spreadCount, pageImages, pageCount: flipbookPageCount })
 
   return (
     <section className="hf-book-anim" id="book" data-hf-book aria-label="Humans First book experience" ref={rootRef}>
-      <div className="hf-track" id="hf-track">
+      <div className="hf-track" id="hf-track" style={{ height: `${trackHeightVh}vh` }}>
         <div className="hf-stage">
           <div className="hf-hairline" id="hf-hairline" aria-hidden="true" />
 
@@ -21,12 +33,24 @@ export function BookAnimation() {
 
             <div className="hf-book-scene" id="hf-bookScene">
               <div className="hf-flipbook-embed" id="hf-flipbook">
-                <BookFlipbookEmbed ref={flipbookRef} />
+                <BookFlipbookEmbed
+                  key={`flipbook-${flipbookPageCount}-${data.panels.map((p) => p.id).join('-')}`}
+                  ref={flipbookRef}
+                  pageImages={pageImages}
+                  pageCount={flipbookPageCount}
+                />
               </div>
 
-              <button className="hf-cta" id="hf-cta" type="button">
+              <button
+                className="hf-cta"
+                id="hf-cta"
+                type="button"
+                hidden={!FEATURES.bookWhatItIs}
+                aria-hidden={!FEATURES.bookWhatItIs}
+                tabIndex={FEATURES.bookWhatItIs ? 0 : -1}
+              >
                 <span className="dot" />
-                What it is
+                {data.ctaLabel}
               </button>
             </div>
 
@@ -46,26 +70,28 @@ export function BookAnimation() {
 
           <p className="hf-tap-hint is-prominent" id="hf-tapHint" aria-hidden="true">
             <span className="hf-tap-icon" aria-hidden="true" />
-            Tap the book to explore
+            {data.tapHint}
           </p>
 
-          <div className="hf-blocks" id="hf-blocks">
-            {BOOK_BLOCKS.map((block) => (
-              <div key={block.title} className="hf-block">
-                <div className="hf-ico">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d={block.iconPath} />
-                  </svg>
-                </div>
-                <h3>{block.title}</h3>
-                <p>{block.body}</p>
-              </div>
-            ))}
+          <div className="hf-blocks" id="hf-blocks" hidden={!FEATURES.bookWhatItIs} aria-hidden={!FEATURES.bookWhatItIs}>
+            {FEATURES.bookWhatItIs
+              ? data.blocks.map((block) => (
+                  <div key={block.id} className="hf-block">
+                    <div className="hf-ico">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d={block.iconPath} />
+                      </svg>
+                    </div>
+                    <h3>{block.title}</h3>
+                    <p>{block.body}</p>
+                  </div>
+                ))
+              : null}
           </div>
 
           <div className="hf-copy">
-            {BOOK_PANELS.map((panel) => (
-              <div key={panel.index} className="hf-panel" data-index={panel.index}>
+            {data.panels.map((panel, index) => (
+              <div key={panel.id} className="hf-panel" data-index={index + 1}>
                 <div className="hf-panel-stack">
                   <span className="hf-panel-num" aria-hidden="true">
                     {panel.number}
@@ -74,9 +100,11 @@ export function BookAnimation() {
                     <span>{panel.section}</span>
                   </div>
                   <h3 className="hf-panel-title">{panel.title}</h3>
-                  <p className="hf-panel-quote">
-                    <span className="hand-highlight">&ldquo;{panel.quote}&rdquo;</span>
-                  </p>
+                  {panel.quote ? (
+                    <p className="hf-panel-quote">
+                      <span className="hand-highlight">&ldquo;{panel.quote}&rdquo;</span>
+                    </p>
+                  ) : null}
                   <p className="hf-panel-body">{panel.body}</p>
                 </div>
               </div>
@@ -84,7 +112,7 @@ export function BookAnimation() {
           </div>
 
           <div className="hf-hero-cap reveal reveal-from-bottom" id="hf-heroCap">
-            <h2>30 Sparks to Reimagine Winning in the Age of AI</h2>
+            <h2>{data.heroCap}</h2>
           </div>
 
           <div className="hf-cue reveal reveal-from-bottom" id="hf-cue" style={{ '--reveal-delay': '120ms' } as CSSProperties}>

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { CITY_EVENTS, CITY_EVENTS_HEADING } from '../../data/cityEvents'
+import { CITY_EVENTS, CITY_EVENTS_HEADING, type CityEvent } from '../../data/cityEvents'
 import { FEATURES } from '../../data/site'
 import { useModal } from '../../context/ModalContext'
 import { revealDelay } from '../../utils/reveal'
@@ -8,9 +8,26 @@ import { revealDelay } from '../../utils/reveal'
 const SCROLL_IDLE_MS = 150
 const TAP_MOVE_THRESHOLD = 12
 
-export function CityEvents() {
+export type CityEventsCmsData = {
+  heading?: {
+    titleLead?: string
+    titleHighlight?: string
+    lede?: string
+    ledeMore?: string
+  }
+  events?: CityEvent[]
+}
+
+export function CityEvents({ cmsData }: { cmsData?: CityEventsCmsData } = {}) {
   const { openJoin } = useModal()
   const [activeIndex, setActiveIndex] = useState(0)
+  const heading = {
+    titleLead: cmsData?.heading?.titleLead || CITY_EVENTS_HEADING.titleLead,
+    titleHighlight: cmsData?.heading?.titleHighlight || CITY_EVENTS_HEADING.titleHighlight,
+    lede: cmsData?.heading?.lede || CITY_EVENTS_HEADING.lede,
+    ledeMore: cmsData?.heading?.ledeMore || CITY_EVENTS_HEADING.ledeMore,
+  }
+  const events = Array.isArray(cmsData?.events) ? cmsData.events : CITY_EVENTS
   const isScrollingRef = useRef(false)
   const scrollTimerRef = useRef<number | undefined>(undefined)
   const prefersHoverRef = useRef(true)
@@ -85,18 +102,18 @@ export function CityEvents() {
       <div className="ev-inner">
         <div className="ev-head">
           <h2 className="display reveal reveal-from-bottom">
-            {CITY_EVENTS_HEADING.titleLead}
-            <span className="hand-highlight">{CITY_EVENTS_HEADING.titleHighlight}</span>
+            {heading.titleLead}
+            <span className="hand-highlight">{heading.titleHighlight}</span>
           </h2>
           <p className="lede ev-head-lede reveal reveal-from-bottom" style={revealDelay(40)}>
-            {CITY_EVENTS_HEADING.lede}
+            {heading.lede}
             <br />
-            {CITY_EVENTS_HEADING.ledeMore}
+            {heading.ledeMore}
           </p>
         </div>
 
         <div className="ev-grid reveal reveal-from-bottom" id="evGrid" style={revealDelay(30)}>
-          {CITY_EVENTS.map((event, index) => (
+          {events.map((event, index) => (
             <div
               key={event.id}
               className={`ev-card${index === activeIndex ? ' active' : ''}${event.isOpen ? '' : ' is-coming-soon'}`}
@@ -179,7 +196,7 @@ export function CityEvents() {
         </div>
 
         <div className="ev-dots reveal reveal-from-bottom" id="evDots" style={revealDelay(60)}>
-          {CITY_EVENTS.map((event, index) => (
+          {events.map((event, index) => (
             <button
               key={event.id}
               className={`ev-dot${index === activeIndex ? ' active' : ''}`}

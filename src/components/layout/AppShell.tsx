@@ -12,6 +12,7 @@ import { useTiltCard } from '@/hooks/useTiltCard'
 import { ContactModal } from '@/components/modals/ContactModal'
 import { JoinModal } from '@/components/modals/JoinModal'
 import { VideoModal } from '@/components/modals/VideoModal'
+import { useSiteSettings } from '@/context/SiteSettingsContext'
 import { CursorGlow } from './CursorGlow'
 import { Footer } from './Footer'
 import { Header } from './Header'
@@ -27,15 +28,21 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const { open, openMenu, closeMenu } = useMobileMenu()
   const router = useRouter()
+  const settings = useSiteSettings()
   const isHome = router.pathname === '/'
+  const isAdmin = router.pathname.startsWith('/admin')
 
-  useScrollProgress(FEATURES.movement && isHome)
+  useScrollProgress(FEATURES.movement && isHome && !isAdmin)
   useReveal()
   useMagnetic()
   useTiltCard()
-  useNavSpy(isHome)
+  useNavSpy(isHome && !isAdmin)
   useHandHighlightFit()
   useCursorGlow()
+
+  if (isAdmin) {
+    return <>{children}</>
+  }
 
   return (
     <>
@@ -50,6 +57,8 @@ export function AppShell({ children }: AppShellProps) {
           else openMenu()
         }}
         menuOpen={open}
+        navLinks={settings.navLinks}
+        communitySignup={settings.communitySignup}
       />
       <MobileMenu open={open} onClose={closeMenu} />
 
