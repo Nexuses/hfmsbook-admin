@@ -15,7 +15,7 @@ function getClientPromise(): Promise<MongoClient> {
   // Reuse one client per server instance in every environment. Creating a new
   // client per request leaks connection pools and exhausts the Atlas connection limit.
   if (!global._mongoClientPromise) {
-    const client = new MongoClient(uri, { maxPoolSize: 5, maxIdleTimeMS: 30000 })
+    const client = new MongoClient(uri, { maxPoolSize: 3, minPoolSize: 0, maxIdleTimeMS: 10000 })
     global._mongoClientPromise = client.connect().catch((error) => {
       global._mongoClientPromise = undefined
       throw error

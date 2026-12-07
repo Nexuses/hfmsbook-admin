@@ -72,7 +72,23 @@ export function toSiteSettingsPublic(doc: CmsSiteSettings): CmsSiteSettingsPubli
   }
 }
 
-export async function ensureCmsIndexes() {
+declare global {
+  // eslint-disable-next-line no-var
+  var _cmsIndexesPromise: Promise<void> | undefined
+}
+
+export function ensureCmsIndexes(): Promise<void> {
+  // Index creation only needs to run once per server instance, not on every request.
+  if (!global._cmsIndexesPromise) {
+    global._cmsIndexesPromise = createCmsIndexes().catch((error) => {
+      global._cmsIndexesPromise = undefined
+      throw error
+    })
+  }
+  return global._cmsIndexesPromise
+}
+
+async function createCmsIndexes() {
   const pages = await getCmsPagesCollection()
   const media = await getCmsMediaCollection()
   const settings = await getCmsSettingsCollection()

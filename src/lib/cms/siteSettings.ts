@@ -3,6 +3,7 @@ import {
   getCmsSettingsCollection,
   toSiteSettingsPublic,
 } from './collections'
+import { cached, invalidateCached } from './memoryCache'
 import { buildDefaultSiteSettings, ensureNavDropdowns } from './siteSettingsDefaults'
 import type {
   CmsFooterLink,
@@ -13,6 +14,8 @@ import type {
 } from './types'
 
 export { buildDefaultSiteSettings } from './siteSettingsDefaults'
+
+const SETTINGS_CACHE_MS = 10_000
 
 export async function getOrCreateSiteSettings(): Promise<CmsSiteSettings> {
   await ensureCmsIndexes()
@@ -35,12 +38,14 @@ export async function loadSiteSettings(): Promise<CmsSiteSettingsPublic> {
         updatedAt: new Date(0).toISOString(),
       }
     }
-    const settings = await getOrCreateSiteSettings()
-    const publicSettings = toSiteSettingsPublic(settings)
-    return {
-      ...publicSettings,
-      navLinks: ensureNavDropdowns(publicSettings.navLinks),
-    }
+    return await cached('settings:site', SETTINGS_CACHE_MS, async () => {
+      const settings = await getOrCreateSiteSettings()
+      const publicSettings = toSiteSettingsPublic(settings)
+      return {
+        ...publicSettings,
+        navLinks: ensureNavDropdowns(publicSettings.navLinks),
+      }
+    })
   } catch {
     const defaults = buildDefaultSiteSettings()
     return {
@@ -77,6 +82,7 @@ export async function saveSiteSettings(
     },
     { upsert: true },
   )
+  invalidateCached('settings:')
   return toSiteSettingsPublic(next)
 }
 

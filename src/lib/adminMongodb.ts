@@ -31,8 +31,9 @@ function getClientOptions(): MongoClientOptions {
     serverSelectionTimeoutMS: 20000,
     connectTimeoutMS: 20000,
     socketTimeoutMS: 45000,
-    maxPoolSize: 5,
-    maxIdleTimeMS: 30000,
+    maxPoolSize: 3,
+    minPoolSize: 0,
+    maxIdleTimeMS: 10000,
     // Force IPv4 — Windows + Atlas often fails TLS over IPv6 with
     // "tlsv1 alert internal error" (OpenSSL alert 80).
     family: 4,
