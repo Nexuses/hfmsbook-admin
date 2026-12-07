@@ -30,7 +30,8 @@ function getClientOptions(): MongoClientOptions {
     serverSelectionTimeoutMS: 20000,
     connectTimeoutMS: 20000,
     socketTimeoutMS: 45000,
-    maxPoolSize: 10,
+    maxPoolSize: 5,
+    maxIdleTimeMS: 30000,
     // Force IPv4 — Windows + Atlas often fails TLS over IPv6 with
     // "tlsv1 alert internal error" (OpenSSL alert 80).
     family: 4,
@@ -49,14 +50,12 @@ function connectAdminClient() {
 }
 
 function getAdminClientPromise(): Promise<MongoClient> {
-  if (process.env.NODE_ENV === 'development') {
-    if (!global._adminMongoClientPromise) {
-      global._adminMongoClientPromise = connectAdminClient()
-    }
-    return global._adminMongoClientPromise
+  // Reuse one client per server instance in every environment. Creating a new
+  // client per request leaks connection pools and exhausts the Atlas connection limit.
+  if (!global._adminMongoClientPromise) {
+    global._adminMongoClientPromise = connectAdminClient()
   }
-
-  return connectAdminClient()
+  return global._adminMongoClientPromise
 }
 
 export async function getAdminDb(): Promise<Db> {

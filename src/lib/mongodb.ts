@@ -11,16 +11,16 @@ function getClientPromise(): Promise<MongoClient> {
     throw new Error('Missing MONGODB_URI environment variable')
   }
 
-  if (process.env.NODE_ENV === 'development') {
-    if (!global._mongoClientPromise) {
-      const client = new MongoClient(uri)
-      global._mongoClientPromise = client.connect()
-    }
-    return global._mongoClientPromise
+  // Reuse one client per server instance in every environment. Creating a new
+  // client per request leaks connection pools and exhausts the Atlas connection limit.
+  if (!global._mongoClientPromise) {
+    const client = new MongoClient(uri, { maxPoolSize: 5, maxIdleTimeMS: 30000 })
+    global._mongoClientPromise = client.connect().catch((error) => {
+      global._mongoClientPromise = undefined
+      throw error
+    })
   }
-
-  const client = new MongoClient(uri)
-  return client.connect()
+  return global._mongoClientPromise
 }
 
 export async function getDb(): Promise<Db> {
