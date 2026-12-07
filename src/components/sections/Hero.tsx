@@ -15,8 +15,8 @@ const HERO_VIDEO = {
   thumbnail: 'https://img.youtube.com/vi/uToRdEeLfw8/maxresdefault.jpg',
 }
 
-/** Set to true when ready to show the hero video again. */
-const SHOW_HERO_VIDEO = false
+/** Default for showing the hero video (CMS `showVideo` overrides this). */
+const SHOW_HERO_VIDEO = true
 
 export type HeroCmsData = {
   quote?: string

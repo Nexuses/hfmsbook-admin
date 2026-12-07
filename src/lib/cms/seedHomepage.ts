@@ -21,7 +21,7 @@ function homepageLayout(): CmsBlock[] {
         quote:
           'The greatest danger of the artificial intelligence (AI) age is not smarter machines. It is humans slowly losing belief in their own uniqueness.',
         ctaLabel: 'Meet Vineet Nayar',
-        showVideo: false,
+        showVideo: true,
         youtubeId: 'uToRdEeLfw8',
       },
     }),
