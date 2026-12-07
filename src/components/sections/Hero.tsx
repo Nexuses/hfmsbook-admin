@@ -9,20 +9,22 @@ import { revealDelay } from '../../utils/reveal'
 const HERO_QUOTE =
   'The greatest danger of the artificial intelligence (AI) age is not smarter machines. It is humans slowly losing belief in their own uniqueness.'
 
-const HERO_VIDEO = {
-  youtubeId: 'uToRdEeLfw8',
-  title: 'Why humans still matter',
-  thumbnail: 'https://img.youtube.com/vi/uToRdEeLfw8/maxresdefault.jpg',
-}
-
-/** Default for showing the hero video (CMS `showVideo` overrides this). */
-const SHOW_HERO_VIDEO = true
+const HERO_VIDEO_TITLE = 'Why humans still matter'
 
 export type HeroCmsData = {
   quote?: string
   ctaLabel?: string
   showVideo?: boolean
   youtubeId?: string
+}
+
+/** Accepts a bare ID or any YouTube URL (watch, youtu.be, embed, shorts). */
+function parseYoutubeId(value?: string): string {
+  const raw = (value || '').trim()
+  if (!raw) return ''
+  const match = raw.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/)
+  if (match) return match[1]
+  return /^[A-Za-z0-9_-]{11}$/.test(raw) ? raw : ''
 }
 
 export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
@@ -36,8 +38,9 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
 
   const quote = cmsData?.quote?.trim() || HERO_QUOTE
   const ctaLabel = cmsData?.ctaLabel?.trim() || 'Meet Vineet Nayar'
-  const youtubeId = cmsData?.youtubeId?.trim() || HERO_VIDEO.youtubeId
-  const showVideo = cmsData?.showVideo ?? SHOW_HERO_VIDEO
+  // The video comes only from the admin: shown when the checkbox is on and a valid ID/URL is set.
+  const youtubeId = parseYoutubeId(cmsData?.youtubeId)
+  const showVideo = Boolean(cmsData?.showVideo) && Boolean(youtubeId)
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -89,14 +92,19 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
               type="button"
               className="hero-video-trigger reveal reveal-from-bottom"
               style={revealDelay(90)}
-              onClick={() => openYoutubeVideo(youtubeId, HERO_VIDEO.title)}
-              aria-label={`Play ${HERO_VIDEO.title}`}
+              onClick={() => openYoutubeVideo(youtubeId, HERO_VIDEO_TITLE)}
+              aria-label={`Play ${HERO_VIDEO_TITLE}`}
             >
               <img
                 src={`https://img.youtube.com/vi/${youtubeId}/maxresdefault.jpg`}
-                alt={`Watch ${HERO_VIDEO.title}`}
+                alt={`Watch ${HERO_VIDEO_TITLE}`}
                 className="hero-video-thumb"
                 loading="lazy"
+                onError={(event) => {
+                  const img = event.currentTarget
+                  const fallback = `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`
+                  if (img.src !== fallback) img.src = fallback
+                }}
               />
               <span className="hero-video-play" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
