@@ -32,7 +32,8 @@ loadEnvLocal()
 const mongoUrl = process.env.MONGODB_URL
 const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()
 const password = process.env.ADMIN_PASSWORD || ''
-const dbName = process.env.ADMIN_DB_NAME || 'hfms_admin'
+const rawDb = (process.env.ADMIN_DB_NAME || 'hfms_admin').trim()
+const dbName = rawDb.endsWith('_uat') ? rawDb : `${rawDb}_uat` // UAT branch: never the production DB
 
 if (!mongoUrl) {
   console.error('Missing MONGODB_URL in .env.local')

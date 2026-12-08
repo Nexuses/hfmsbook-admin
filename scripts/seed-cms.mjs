@@ -18,6 +18,11 @@ function loadEnvLocal() {
   }
 }
 
+function uatName(name) {
+  const n = name.trim()
+  return n.endsWith('_uat') ? n : `${n}_uat` // UAT branch: never the production DB
+}
+
 loadEnvLocal()
 
 if (!process.env.MONGODB_URL) {
@@ -31,7 +36,7 @@ async function main() {
   const { MongoClient } = require('mongodb')
   const client = new MongoClient(process.env.MONGODB_URL)
   await client.connect()
-  const db = client.db(process.env.ADMIN_DB_NAME || 'hfms_admin')
+  const db = client.db(uatName(process.env.ADMIN_DB_NAME || 'hfms_admin'))
   const pages = db.collection('cms_pages')
   const media = db.collection('cms_media')
 

@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "seed:admin": "node scripts/seed-admin.mjs",
+    "copy:uat": "node scripts/copy-prod-to-uat.mjs",
     "seed:cms": "node scripts/seed-cms.mjs",
     "build:flipbook-demo": "node scripts/build-flipbook-demo.mjs"
   },

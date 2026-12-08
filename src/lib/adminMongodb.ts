@@ -1,5 +1,6 @@
 import dns from 'dns'
 import { MongoClient, type Db, type MongoClientOptions } from 'mongodb'
+import { uatDbName } from './uatDbName'
 
 // Prefer IPv4 first — Node 17+ can prefer IPv6 and break Atlas TLS on Windows.
 dns.setDefaultResultOrder('ipv4first')
@@ -60,7 +61,7 @@ function getAdminClientPromise(): Promise<MongoClient> {
 
 export async function getAdminDb(): Promise<Db> {
   const client = await getAdminClientPromise()
-  return client.db(process.env.ADMIN_DB_NAME || 'hfms_admin')
+  return client.db(uatDbName(process.env.ADMIN_DB_NAME || 'hfms_admin'))
 }
 
 export const ADMIN_USERS_COLLECTION = 'admin_users'

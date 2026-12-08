@@ -1,4 +1,5 @@
 import { MongoClient, type Db } from 'mongodb'
+import { uatDbName } from './uatDbName'
 
 const uri = process.env.MONGODB_URI
 
@@ -25,7 +26,7 @@ function getClientPromise(): Promise<MongoClient> {
 
 export async function getDb(): Promise<Db> {
   const client = await getClientPromise()
-  return client.db(process.env.MONGODB_DB_NAME || 'humans-first')
+  return client.db(uatDbName(process.env.MONGODB_DB_NAME || 'humans-first'))
 }
 
 export const WALL_COLLECTION = 'wall_submissions'
