@@ -5,11 +5,15 @@ import { ASSETS } from '../../data/site'
 import { resolveNavHref } from '../../utils/nav'
 import { useModal } from '../../context/ModalContext'
 import { revealDelay } from '../../utils/reveal'
+import { HeroLoopVideo } from './HeroLoopVideo'
 
 const HERO_QUOTE =
   'The greatest danger of the artificial intelligence (AI) age is not smarter machines. It is humans slowly losing belief in their own uniqueness.'
 
 const HERO_VIDEO_TITLE = 'Why humans still matter'
+
+/** The hero plays the first N seconds of the video muted, on a loop. */
+const HERO_LOOP_SECONDS = 10
 
 export type HeroCmsData = {
   quote?: string
@@ -30,6 +34,7 @@ function parseYoutubeId(value?: string): string {
 export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
   const router = useRouter()
   const [entered, setEntered] = useState(false)
+  const [loopVideo, setLoopVideo] = useState(false)
   const { openYoutubeVideo } = useModal()
   const citiesHref = resolveNavHref(
     { href: '#cities-cards', sectionId: 'cities-cards' },
@@ -41,6 +46,14 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
   // The video comes only from the admin: shown when the checkbox is on and a valid ID/URL is set.
   const youtubeId = parseYoutubeId(cmsData?.youtubeId)
   const showVideo = Boolean(cmsData?.showVideo) && Boolean(youtubeId)
+
+  // Start the muted preview loop after mount, and skip it for people who prefer reduced motion.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setLoopVideo(true)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -88,16 +101,13 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
 
         {showVideo ? (
           <div className="hero-video-wrap">
-            <button
-              type="button"
+            <div
               className="hero-video-trigger reveal reveal-from-bottom"
               style={revealDelay(90)}
-              onClick={() => openYoutubeVideo(youtubeId, HERO_VIDEO_TITLE)}
-              aria-label={`Play ${HERO_VIDEO_TITLE}`}
             >
               <img
                 src={`https://img.youtube.com/vi/${youtubeId}/maxresdefault.jpg`}
-                alt={`Watch ${HERO_VIDEO_TITLE}`}
+                alt=""
                 className="hero-video-thumb"
                 loading="lazy"
                 onError={(event) => {
@@ -106,13 +116,20 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
                   if (img.src !== fallback) img.src = fallback
                 }}
               />
+              {loopVideo ? <HeroLoopVideo youtubeId={youtubeId} seconds={HERO_LOOP_SECONDS} /> : null}
               <span className="hero-video-play" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M8 5v14l11-7z" />
                 </svg>
               </span>
               <span className="hero-video-label">Watch the video</span>
-            </button>
+              <button
+                type="button"
+                className="hero-video-hit"
+                onClick={() => openYoutubeVideo(youtubeId, HERO_VIDEO_TITLE)}
+                aria-label={`Play ${HERO_VIDEO_TITLE}`}
+              />
+            </div>
           </div>
         ) : null}
       </div>

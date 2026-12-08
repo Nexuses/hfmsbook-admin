@@ -2827,3 +2827,67 @@ main > .promise {
     font-size: clamp(16.8px, 6.4vw, 24px);
   }
 }
+
+/* Hero preview loop: muted, first seconds of the video; the overlay button opens the full video */
+.hero-video-loop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.hero-video-loop.is-ready {
+  opacity: 1;
+}
+
+.hero-video-loop {
+  overflow: hidden;
+}
+
+/* Scale the player up so YouTube's title bar and logo strip fall outside the visible area. */
+.hero-video-loop iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  transform: scale(1.38);
+  transform-origin: center;
+}
+
+.hero-video-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hero-video-hit:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+  border-radius: inherit;
+}
+
+/* While the YouTube preview is visible, YouTube can flash its own round play/pause button in
+   the middle of the player. A dark disc behind our play icon, sized to just cover it, hides it. */
+.hero-video-loop.is-ready ~ .hero-video-play::before {
+  content: '';
+  grid-area: 1 / 1;
+  width: 14.5%;
+  min-width: 64px;
+  max-width: 140px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #1a1a1a;
+}
+
+.hero-video-loop.is-ready ~ .hero-video-play svg {
+  grid-area: 1 / 1;
+}
