@@ -2874,20 +2874,3 @@ main > .promise {
   outline-offset: -3px;
   border-radius: inherit;
 }
-
-/* While the YouTube preview is visible, YouTube can flash its own round play/pause button in
-   the middle of the player. A dark disc behind our play icon, sized to just cover it, hides it. */
-.hero-video-loop.is-ready ~ .hero-video-play::before {
-  content: '';
-  grid-area: 1 / 1;
-  width: 14.5%;
-  min-width: 64px;
-  max-width: 140px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #1a1a1a;
-}
-
-.hero-video-loop.is-ready ~ .hero-video-play svg {
-  grid-area: 1 / 1;
-}

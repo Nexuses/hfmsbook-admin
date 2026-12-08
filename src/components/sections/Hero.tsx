@@ -117,11 +117,6 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
                 }}
               />
               {loopVideo ? <HeroLoopVideo youtubeId={youtubeId} seconds={HERO_LOOP_SECONDS} /> : null}
-              <span className="hero-video-play" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </span>
               <span className="hero-video-label">Watch the video</span>
               <button
                 type="button"
