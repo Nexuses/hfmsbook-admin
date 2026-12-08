@@ -1027,3 +1027,239 @@ body:has(.cms-shell) {
     grid-template-columns: 1fr;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Admin — mobile / tablet optimisation (<= 900px only; desktop untouched)
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .cms-shell {
+    overflow-x: clip;
+  }
+
+  /* Sidebar becomes a compact sticky top bar */
+  .cms-sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'brand foot'
+      'nav nav';
+    align-items: center;
+    gap: 10px 12px;
+    padding: 10px 16px;
+  }
+
+  .cms-sidebar-brand {
+    grid-area: brand;
+  }
+
+  .cms-sidebar-logo {
+    width: 110px;
+  }
+
+  .cms-nav {
+    grid-area: nav;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin: 0 -4px;
+    padding: 0 4px 2px;
+  }
+
+  .cms-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cms-nav-link {
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .cms-sidebar-foot {
+    grid-area: foot;
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cms-sidebar-email {
+    display: none;
+  }
+
+  .cms-main {
+    padding: 18px 16px 40px;
+  }
+
+  .cms-topbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .cms-topbar-actions {
+    width: 100%;
+  }
+
+  .cms-topbar-actions > * {
+    flex: 1 1 auto;
+  }
+
+  .cms-panel {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .cms-panel-head {
+    flex-wrap: wrap;
+  }
+
+  /* Touch-friendly controls; 16px stops iOS zooming into inputs */
+  .cms-form-grid input,
+  .cms-form-grid select,
+  .cms-builder-toolbar select,
+  .cms-block-data textarea,
+  .cms-toolbar input,
+  .cms-toolbar select,
+  .cms-field input:not([type='checkbox']),
+  .cms-field textarea,
+  .cms-field select,
+  .cms-media-url-field input,
+  .cms-palette-search {
+    font-size: 16px;
+  }
+
+  .cms-field input[type='checkbox'],
+  .cms-toggle input[type='checkbox'] {
+    width: 22px;
+    height: 22px;
+  }
+
+  .cms-primary-btn,
+  .cms-ghost-btn,
+  .cms-danger-btn {
+    min-height: 44px;
+  }
+
+  /* Lists (pages) */
+  .cms-simple-list li {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .cms-simple-list li > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cms-row-actions {
+    width: 100%;
+  }
+
+  .cms-row-actions > .cms-ghost-btn,
+  .cms-row-actions > .cms-primary-btn,
+  .cms-row-actions > .cms-danger-btn {
+    flex: 1 1 calc(50% - 8px);
+  }
+
+  /* Builder */
+  .cms-block-card {
+    padding: 12px;
+  }
+
+  .cms-block-card-head {
+    gap: 8px;
+  }
+
+  .cms-drag-handle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .cms-block-meta {
+    min-width: 0;
+    flex: 1 1 120px;
+  }
+
+  .cms-block-card-head .cms-ghost-btn,
+  .cms-block-card-head .cms-danger-btn {
+    padding: 0 12px;
+  }
+
+  .cms-array-item {
+    padding: 10px;
+  }
+
+  .cms-array-item-head {
+    gap: 6px;
+  }
+
+  .cms-nested-editor {
+    padding: 10px;
+  }
+
+  .cms-inline-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .cms-palette {
+    max-height: 280px;
+  }
+
+  /* Media picker modal -> near full screen */
+  .cms-modal-backdrop {
+    padding: 10px;
+    align-items: end;
+  }
+
+  .cms-modal {
+    max-height: 92vh;
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .cms-media-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .cms-preview-bar-inner {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .cms-main {
+    padding: 14px 12px 36px;
+  }
+
+  .cms-topbar h1 {
+    font-size: 26px;
+  }
+
+  .cms-row-actions > .cms-ghost-btn,
+  .cms-row-actions > .cms-primary-btn,
+  .cms-row-actions > .cms-danger-btn {
+    flex: 1 1 100%;
+  }
+
+  .cms-media-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cms-stat-card strong {
+    font-size: 26px;
+  }
+
+  .cms-nav-link {
+    padding: 9px 12px;
+  }
+}

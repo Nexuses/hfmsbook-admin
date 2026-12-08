@@ -214,3 +214,32 @@ body:has(.admin-page) {
     align-items: flex-start;
   }
 }
+
+/* Login — mobile only */
+@media (max-width: 560px) {
+  html:has(.admin-page),
+  body:has(.admin-page) {
+    height: auto;
+    overflow: auto;
+  }
+
+  .admin-page {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  .admin-shell {
+    width: calc(100% - 32px);
+    min-height: 100svh;
+    padding: 24px 0;
+  }
+
+  .admin-card {
+    border-radius: 20px;
+  }
+
+  .admin-field input {
+    font-size: 16px;
+  }
+}
