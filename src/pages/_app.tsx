@@ -24,6 +24,7 @@ import '@/styles/event-recap.css'
 import '@/styles/paris-page.css'
 import '@/styles/admin.css'
 import '@/styles/cms-admin.css'
+import '@/styles/cms-editor.css'
 
 export default function App({ Component, pageProps }: AppProps) {
   return (

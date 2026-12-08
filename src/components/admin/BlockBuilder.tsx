@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState, type DragEvent } from 'react'
 import { BlockFieldEditor } from '@/components/admin/BlockFieldEditor'
+import { TextSizeControls } from '@/components/admin/TextSizeControls'
+import { TextStyleControls } from '@/components/admin/TextStyleControls'
 import { autoScrollFromDragEvent, startDragAutoScroll, stopDragAutoScroll } from '@/components/admin/dragAutoScroll'
 import { BLOCK_CATALOG, createBlock } from '@/lib/cms/blocks'
 import type { CmsBlock, CmsBlockType } from '@/lib/cms/types'
@@ -357,6 +359,14 @@ export function BlockBuilder({ layout, onChange }: BlockBuilderProps) {
                       <div className="cms-block-data">
                         <BlockFieldEditor
                           block={block}
+                          onChange={(data) => updateBlock(block.id, { data })}
+                        />
+                        <TextStyleControls
+                          data={block.data || {}}
+                          onChange={(data) => updateBlock(block.id, { data })}
+                        />
+                        <TextSizeControls
+                          data={block.data || {}}
                           onChange={(data) => updateBlock(block.id, { data })}
                         />
                       </div>

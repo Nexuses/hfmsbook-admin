@@ -3,6 +3,10 @@ import { BookAnimation } from '@/components/sections/BookAnimation'
 import { Cities } from '@/components/sections/Cities'
 import { CityEvents, type CityEventsCmsData } from '@/components/sections/CityEvents'
 import { Hero, type HeroCmsData } from '@/components/sections/Hero'
+import { richBodyToHtml } from '@/lib/cms/sanitizeHtml'
+import { TextStyleScope } from '@/components/cms/TextStyleScope'
+import { textSizeWrapperProps } from '@/lib/cms/textSizes'
+import { readTextStyles } from '@/lib/cms/textStyles'
 import { Manifesto, type ManifestoCmsData } from '@/components/sections/Manifesto'
 import { Mosaic, type MosaicCmsData } from '@/components/sections/Mosaic'
 import { Promise, type PromiseCmsData } from '@/components/sections/Promise'
@@ -52,14 +56,14 @@ type FaqData = {
 function RichTextBlock({ data }: { data: Record<string, unknown> }) {
   const eyebrow = typeof data.eyebrow === 'string' ? data.eyebrow : ''
   const title = typeof data.title === 'string' ? data.title : ''
-  const body = typeof data.body === 'string' ? data.body : ''
+  const body = typeof data.body === 'string' ? richBodyToHtml(data.body) : ''
 
   return (
     <section className="cms-frontend-rich">
       <div className="cms-frontend-rich-inner">
         {eyebrow ? <p className="hfms-faq-eyebrow">{eyebrow}</p> : null}
         {title ? <h2 className="display">{title}</h2> : null}
-        {body ? <p className="lede">{body}</p> : null}
+        {body ? <div className="cms-rich-body" dangerouslySetInnerHTML={{ __html: body }} /> : null}
       </div>
     </section>
   )
@@ -355,9 +359,7 @@ function FaqBlock({ data }: { data: FaqData }) {
   )
 }
 
-export function BlockRenderer({ block }: { block: CmsBlock }) {
-  if (!block.enabled) return null
-
+function renderBlockContent(block: CmsBlock) {
   switch (block.blockType) {
     case 'hero':
       return <Hero cmsData={block.data as HeroCmsData} />
@@ -414,6 +416,21 @@ export function BlockRenderer({ block }: { block: CmsBlock }) {
     default:
       return null
   }
+}
+
+export function BlockRenderer({ block }: { block: CmsBlock }) {
+  if (!block.enabled) return null
+
+  const content = renderBlockContent(block)
+  const wrapper = textSizeWrapperProps(block.data)
+  const hasTextStyles = Object.keys(readTextStyles(block.data)).length > 0
+  // Blocks without any text styling render exactly as before (no wrapper element).
+  if ((!wrapper && !hasTextStyles) || !content) return content
+  return (
+    <TextStyleScope data={block.data} levelStyle={wrapper?.style} levelAttrs={wrapper?.attrs}>
+      {content}
+    </TextStyleScope>
+  )
 }
 
 export function CmsPageRenderer({ layout }: { layout: CmsBlock[] }) {

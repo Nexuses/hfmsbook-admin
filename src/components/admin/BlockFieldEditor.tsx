@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { ArrayReorder } from '@/components/admin/ArrayReorder'
 import { MediaPicker } from '@/components/admin/MediaPicker'
+import { RichTextEditor } from '@/components/admin/RichTextEditor'
 import { FEATURES } from '@/data/site'
 import { buildDefaultBookAnimationData } from '@/lib/cms/bookDefaults'
 import {
@@ -595,9 +596,7 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
           <Field label="Title">
             <input value={text(data.title)} onChange={(e) => patch({ title: e.target.value })} />
           </Field>
-          <Field label="Body">
-            <textarea rows={5} value={text(data.body)} onChange={(e) => patch({ body: e.target.value })} />
-          </Field>
+          <RichTextEditor value={text(data.body)} onChange={(html) => patch({ body: html })} />
         </div>
       )
 
