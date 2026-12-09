@@ -236,3 +236,5 @@
 .ab-root .ab-pwave{gap:1px;height:34px}
 .ab-root .ab-pwave i{min-width:1px}
 }
+.ab-root #preview .ab-wrap>.ab-pcard:first-child{margin-top:0}
+.ab-root #preview:has(.ab-wrap>.ab-pcard:first-child){padding-top:24px}
