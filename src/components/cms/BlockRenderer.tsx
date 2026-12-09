@@ -4,6 +4,10 @@ import { Cities } from '@/components/sections/Cities'
 import { CityEvents, type CityEventsCmsData } from '@/components/sections/CityEvents'
 import { Hero, type HeroCmsData } from '@/components/sections/Hero'
 import { richBodyToHtml } from '@/lib/cms/sanitizeHtml'
+import { AudiobookLegacyBlock, renderAudiobookBlock } from '@/components/sections/audiobook/blocks'
+import { AUDIOBOOK_BLOCK_TYPES, type AudiobookBlockType } from '@/data/audiobook'
+import { CmsButtons } from '@/components/cms/CmsButtons'
+import { readButtons } from '@/lib/cms/buttons'
 import { TextStyleScope } from '@/components/cms/TextStyleScope'
 import { textSizeWrapperProps } from '@/lib/cms/textSizes'
 import { readTextStyles } from '@/lib/cms/textStyles'
@@ -413,7 +417,12 @@ function renderBlockContent(block: CmsBlock) {
       return <EventMetaBlock data={block.data} />
     case 'linkList':
       return <LinkListBlock data={block.data} />
+    case 'audiobook':
+      return <AudiobookLegacyBlock cmsData={block.data} />
     default:
+      if ((AUDIOBOOK_BLOCK_TYPES as readonly string[]).includes(block.blockType)) {
+        return renderAudiobookBlock(block.blockType as AudiobookBlockType, block.data)
+      }
       return null
   }
 }
@@ -421,7 +430,18 @@ function renderBlockContent(block: CmsBlock) {
 export function BlockRenderer({ block }: { block: CmsBlock }) {
   if (!block.enabled) return null
 
-  const content = renderBlockContent(block)
+  const baseContent = renderBlockContent(block)
+  const extraButtons = readButtons(block.data?.extraButtons)
+  // Buttons added from Admin (Extra buttons panel) appear under any section.
+  const content =
+    baseContent && extraButtons.length ? (
+      <>
+        {baseContent}
+        <CmsButtons buttons={extraButtons} />
+      </>
+    ) : (
+      baseContent
+    )
   const wrapper = textSizeWrapperProps(block.data)
   const hasTextStyles = Object.keys(readTextStyles(block.data)).length > 0
   // Blocks without any text styling render exactly as before (no wrapper element).

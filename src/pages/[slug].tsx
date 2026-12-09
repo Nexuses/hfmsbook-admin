@@ -12,6 +12,7 @@ const RESERVED_SLUGS = new Set([
   'flipbook',
   'paris',
   'about-vineet-nayar',
+  'audiobook',
   'home',
   '_next',
   'uploads',

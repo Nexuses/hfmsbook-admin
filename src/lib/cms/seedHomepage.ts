@@ -1,3 +1,4 @@
+import { AUDIOBOOK_META, AUDIOBOOK_PAGE_SLUG } from '@/data/audiobook'
 import { CITIES, CITIES_HEADING } from '@/data/cities'
 import { FAQ_HEADING, FAQ_ITEMS, FAQ_META } from '@/data/faq'
 import { FEATURES } from '@/data/site'
@@ -153,6 +154,52 @@ export async function seedFaqPage(force = false) {
       description: FAQ_META.description,
     },
     layout,
+    createdAt: existing?.createdAt || now,
+    updatedAt: now,
+  }
+
+  if (existing) {
+    await pages.updateOne(
+      { _id: existing._id },
+      {
+        $set: {
+          title: doc.title,
+          template: doc.template,
+          status: doc.status,
+          seo: doc.seo,
+          layout: doc.layout,
+          updatedAt: now,
+        },
+      },
+    )
+    return { created: false, page: { ...existing, ...doc, updatedAt: now } }
+  }
+
+  const result = await pages.insertOne(doc)
+  return { created: true, page: { ...doc, _id: result.insertedId } }
+}
+
+/** Creates the editable /audiobook page (Admin > Pages) the first time it is needed. */
+export async function seedAudiobookPage(force = false) {
+  await ensureCmsIndexes()
+  const existing = await findPageBySlug(AUDIOBOOK_PAGE_SLUG)
+  const pages = await getCmsPagesCollection()
+  const now = new Date()
+
+  if (existing && !force) {
+    return { created: false, page: existing }
+  }
+
+  const doc: CmsPage = {
+    title: 'Audiobook',
+    slug: AUDIOBOOK_PAGE_SLUG,
+    template: 'audiobook',
+    status: 'published',
+    seo: {
+      title: AUDIOBOOK_META.title,
+      description: AUDIOBOOK_META.description,
+    },
+    layout: createLayoutFromTemplate('audiobook'),
     createdAt: existing?.createdAt || now,
     updatedAt: now,
   }

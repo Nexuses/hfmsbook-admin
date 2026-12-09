@@ -1,6 +1,13 @@
 export type CmsPageStatus = 'draft' | 'published'
 
-export type CmsPageTemplate = 'home' | 'faq' | 'blank' | 'content' | 'contact' | 'event'
+export type CmsPageTemplate =
+  | 'home'
+  | 'faq'
+  | 'blank'
+  | 'content'
+  | 'contact'
+  | 'event'
+  | 'audiobook'
 
 export type CmsMediaKind = 'image' | 'video' | 'file'
 
@@ -31,6 +38,14 @@ export type CmsBlockType =
   | 'embed'
   | 'eventMeta'
   | 'linkList'
+  | 'audiobook'
+  | 'audiobookHero'
+  | 'audiobookPreview'
+  | 'audiobookThink'
+  | 'audiobookAsk'
+  | 'audiobookNote'
+  | 'audiobookJoin'
+  | 'audiobookCta'
 
 export type CmsBlock = {
   id: string

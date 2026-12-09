@@ -1,4 +1,5 @@
 import { randomBytes } from 'crypto'
+import { buildDefaultAudiobookSectionData } from '@/data/audiobook'
 import { buildDefaultBookAnimationData } from './bookDefaults'
 import {
   buildDefaultAuthorHeroData,
@@ -151,6 +152,48 @@ export const BLOCK_CATALOG: BlockCatalogItem[] = [
     },
   },
   {
+    type: 'audiobookHero',
+    label: 'Audiobook: hero',
+    description: 'Audiobook cover, title and "Listen on" platform buttons',
+    defaultData: buildDefaultAudiobookSectionData('audiobookHero') as unknown as Record<string, unknown>,
+  },
+  {
+    type: 'audiobookPreview',
+    label: 'Audiobook: free preview',
+    description: 'Preview player with waveform and the floating listen bar',
+    defaultData: buildDefaultAudiobookSectionData('audiobookPreview') as unknown as Record<string, unknown>,
+  },
+  {
+    type: 'audiobookThink',
+    label: 'Audiobook: warm up your thinking',
+    description: 'Weekly dilemma vote card',
+    defaultData: buildDefaultAudiobookSectionData('audiobookThink') as unknown as Record<string, unknown>,
+  },
+  {
+    type: 'audiobookAsk',
+    label: 'Audiobook: ask Vineet',
+    description: 'Question form with magazine promo',
+    defaultData: buildDefaultAudiobookSectionData('audiobookAsk') as unknown as Record<string, unknown>,
+  },
+  {
+    type: 'audiobookNote',
+    label: 'Audiobook: note from the author',
+    description: 'Quote card with the author message and portrait',
+    defaultData: buildDefaultAudiobookSectionData('audiobookNote') as unknown as Record<string, unknown>,
+  },
+  {
+    type: 'audiobookJoin',
+    label: 'Audiobook: join the community',
+    description: 'Community sign-up form',
+    defaultData: buildDefaultAudiobookSectionData('audiobookJoin') as unknown as Record<string, unknown>,
+  },
+  {
+    type: 'audiobookCta',
+    label: 'Audiobook: closing call to action',
+    description: 'Closing heading with platform buttons',
+    defaultData: buildDefaultAudiobookSectionData('audiobookCta') as unknown as Record<string, unknown>,
+  },
+  {
     type: 'linkList',
     label: 'Link list',
     description: 'Reorderable list of labeled links',
@@ -205,6 +248,18 @@ export const PAGE_TEMPLATES: Record<CmsPageTemplate, PageTemplateDefinition> = {
     label: 'Contact',
     description: 'Contact-oriented content page with rich text.',
     defaultBlocks: ['richText', 'cards'],
+  },
+  audiobook: {
+    label: 'Audiobook',
+    description: 'Audiobook landing page with platform links and audio preview.',
+    defaultBlocks: [
+      'audiobookHero',
+      'audiobookPreview',
+      'audiobookAsk',
+      'audiobookNote',
+      'audiobookJoin',
+      'audiobookCta',
+    ],
   },
   event: {
     label: 'Event / festival',

@@ -55,11 +55,16 @@ const BOOK_NAV: NavLinkItem[] = FEATURES.bookPage
   ? [{ href: '/book', label: 'More Books', isRoute: true, side: 'left' }]
   : []
 
+const AUDIOBOOK_NAV: NavLinkItem[] = [
+  { href: '/audiobook', label: 'Audiobook', isRoute: true, side: 'left' },
+]
+
 const FAQ_NAV: NavLinkItem[] = [{ href: '/faq', label: 'FAQ', isRoute: true, side: 'left' }]
 
 export const NAV_LINKS: NavLinkItem[] = [
   ...MANIFESTO_NAV,
   ...BOOK_NAV,
+  ...AUDIOBOOK_NAV,
   ...FAQ_NAV,
   { href: '#wall', label: 'The Wall', sectionId: 'wall', side: 'right' },
 ]

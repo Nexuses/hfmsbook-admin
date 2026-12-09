@@ -1,25 +1,28 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import { BOOK_AVAILABILITY } from '../../data/bookPageContent'
-import { ASSETS } from '../../data/site'
+import { HERO_DEFAULTS } from '../../lib/cms/heroDefaults'
 import { resolveNavHref } from '../../utils/nav'
 import { useModal } from '../../context/ModalContext'
 import { revealDelay } from '../../utils/reveal'
+import { readButtons } from '../../lib/cms/buttons'
 import { HeroLoopVideo } from './HeroLoopVideo'
-
-const HERO_QUOTE =
-  'The greatest danger of the artificial intelligence (AI) age is not smarter machines. It is humans slowly losing belief in their own uniqueness.'
-
-const HERO_VIDEO_TITLE = 'Why humans still matter'
 
 /** The hero plays the first N seconds of the video muted, on a loop. */
 const HERO_LOOP_SECONDS = 10
 
 export type HeroCmsData = {
+  headingLead?: string
+  markImage?: string
+  markAlt?: string
   quote?: string
+  videoLabel?: string
+  videoTitle?: string
   ctaLabel?: string
   showVideo?: boolean
   youtubeId?: string
+  /** Admin-edited buttons. When missing, the two original buttons are shown. */
+  buttons?: unknown
 }
 
 /** Accepts a bare ID or any YouTube URL (watch, youtu.be, embed, shorts). */
@@ -41,8 +44,14 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
     router.pathname,
   )
 
-  const quote = cmsData?.quote?.trim() || HERO_QUOTE
+  const quote = cmsData?.quote?.trim() || HERO_DEFAULTS.quote
+  const headingLead = cmsData?.headingLead?.trim() || HERO_DEFAULTS.headingLead
+  const markImage = cmsData?.markImage?.trim() || HERO_DEFAULTS.markImage
+  const markAlt = cmsData?.markAlt?.trim() || HERO_DEFAULTS.markAlt
+  const videoLabel = cmsData?.videoLabel?.trim() || HERO_DEFAULTS.videoLabel
+  const videoTitle = cmsData?.videoTitle?.trim() || HERO_DEFAULTS.videoTitle
   const ctaLabel = cmsData?.ctaLabel?.trim() || 'Meet Vineet Nayar'
+  const customButtons = Array.isArray(cmsData?.buttons) ? readButtons(cmsData?.buttons) : null
   // The video comes only from the admin: shown when the checkbox is on and a valid ID/URL is set.
   const youtubeId = parseYoutubeId(cmsData?.youtubeId)
   const showVideo = Boolean(cmsData?.showVideo) && Boolean(youtubeId)
@@ -68,12 +77,12 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
         <div className="hero-main">
           <h1 className="display">
             <span className="hero-line">
-              <b>Why we choose</b>
+              <b>{headingLead}</b>
             </span>
             <span className="hero-line">
               <b>
                 <span className="hero-mark-wrap">
-                  <img className="hero-mark" src={ASSETS.heroMark} alt="Humans First" />
+                  <img className="hero-mark" src={markImage} alt={markAlt} />
                 </span>
               </b>
             </span>
@@ -83,20 +92,36 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
         </div>
 
         <div className="hero-actions">
-          <a className="btn magnetic hero-register-btn" href={citiesHref} data-section-link="cities-cards">
-            <span className="hero-register-btn-label">
-              <span>{ctaLabel}</span>
-              <span>in your city</span>
-            </span>
-          </a>
-          <a
-            className="btn secondary magnetic"
-            href={BOOK_AVAILABILITY.amazonUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Buy Now on Amazon
-          </a>
+          {customButtons ? (
+            customButtons.map((button) => (
+              <a
+                key={button.id}
+                className={`btn magnetic${button.variant === 'secondary' ? ' secondary' : ''}`}
+                href={button.href.startsWith('#') ? resolveNavHref({ href: button.href, sectionId: button.href.slice(1) }, router.pathname) : button.href}
+                {...(button.href.startsWith('#') ? { 'data-section-link': button.href.slice(1) } : {})}
+                {...(button.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                {button.label}
+              </a>
+            ))
+          ) : (
+            <>
+            <a className="btn magnetic hero-register-btn" href={citiesHref} data-section-link="cities-cards">
+              <span className="hero-register-btn-label">
+                <span>{ctaLabel}</span>
+                <span>in your city</span>
+              </span>
+            </a>
+            <a
+              className="btn secondary magnetic"
+              href={BOOK_AVAILABILITY.amazonUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Buy Now on Amazon
+            </a>
+            </>
+          )}
         </div>
 
         {showVideo ? (
@@ -117,12 +142,12 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
                 }}
               />
               {loopVideo ? <HeroLoopVideo youtubeId={youtubeId} seconds={HERO_LOOP_SECONDS} /> : null}
-              <span className="hero-video-label">Watch the video</span>
+              <span className="hero-video-label">{videoLabel}</span>
               <button
                 type="button"
                 className="hero-video-hit"
-                onClick={() => openYoutubeVideo(youtubeId, HERO_VIDEO_TITLE)}
-                aria-label={`Play ${HERO_VIDEO_TITLE}`}
+                onClick={() => openYoutubeVideo(youtubeId, videoTitle)}
+                aria-label={`Play ${videoTitle}`}
               />
             </div>
           </div>

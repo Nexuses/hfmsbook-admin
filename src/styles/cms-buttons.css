@@ -1,0 +1,22 @@
+/* Admin-editable buttons shown on the public site */
+.cms-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px var(--gutter, 24px) 48px;
+}
+
+/* Admin: buttons editor rows */
+.cms-buttons-editor .cms-button-row {
+  padding: 12px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+}
+.cms-buttons-editor .cms-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}

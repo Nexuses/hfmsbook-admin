@@ -1,4 +1,8 @@
 import { useState, type ReactNode } from 'react'
+import { AudiobookFields } from '@/components/admin/AudiobookFields'
+import { ButtonsEditor } from '@/components/admin/ButtonsEditor'
+import { buildDefaultHeroButtons } from '@/lib/cms/heroButtons'
+import { HERO_DEFAULTS } from '@/lib/cms/heroDefaults'
 import { ArrayReorder } from '@/components/admin/ArrayReorder'
 import { MediaPicker } from '@/components/admin/MediaPicker'
 import { RichTextEditor } from '@/components/admin/RichTextEditor'
@@ -115,20 +119,51 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
     case 'hero':
       return (
         <div className="cms-fields">
+          <Field label="Heading line (above the logo mark)">
+            <input
+              value={text(data.headingLead) || HERO_DEFAULTS.headingLead}
+              onChange={(event) => patch({ headingLead: event.target.value })}
+            />
+          </Field>
+          <MediaUrlField
+            label="Heading image (the handwritten logo mark)"
+            kind="image"
+            value={text(data.markImage) || HERO_DEFAULTS.markImage}
+            onChange={(url) => patch({ markImage: url })}
+          />
+          <Field label="Heading image alt text">
+            <input
+              value={text(data.markAlt) || HERO_DEFAULTS.markAlt}
+              onChange={(event) => patch({ markAlt: event.target.value })}
+            />
+          </Field>
           <Field label="Quote">
             <textarea
               rows={4}
-              value={text(data.quote)}
+              value={text(data.quote) || HERO_DEFAULTS.quote}
               onChange={(event) => patch({ quote: event.target.value })}
               placeholder="Hero quote"
             />
           </Field>
-          <Field label="Primary CTA label">
+          <Field label="Main button text (used until you edit the buttons below)">
             <input
               value={text(data.ctaLabel)}
+              placeholder="Meet Vineet Nayar"
               onChange={(event) => patch({ ctaLabel: event.target.value })}
             />
           </Field>
+          <div className="cms-field">
+            <span>Hero buttons (add, edit or remove)</span>
+            <ButtonsEditor
+              buttons={Array.isArray(data.buttons) ? data.buttons : buildDefaultHeroButtons(text(data.ctaLabel))}
+              onChange={(buttons) => patch({ buttons })}
+              onReset={() => {
+                const next = { ...data }
+                delete next.buttons
+                onChange(next)
+              }}
+            />
+          </div>
           <Field label="Show video">
             <input
               type="checkbox"
@@ -136,10 +171,22 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
               onChange={(event) => patch({ showVideo: event.target.checked })}
             />
           </Field>
-          <Field label="YouTube ID">
+          <Field label="YouTube ID or link">
             <input
               value={text(data.youtubeId)}
               onChange={(event) => patch({ youtubeId: event.target.value })}
+            />
+          </Field>
+          <Field label="Video label (bottom-left of the video)">
+            <input
+              value={text(data.videoLabel) || HERO_DEFAULTS.videoLabel}
+              onChange={(event) => patch({ videoLabel: event.target.value })}
+            />
+          </Field>
+          <Field label="Video title (shown in the player)">
+            <input
+              value={text(data.videoTitle) || HERO_DEFAULTS.videoTitle}
+              onChange={(event) => patch({ videoTitle: event.target.value })}
             />
           </Field>
         </div>
@@ -1699,6 +1746,23 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
         </div>
       )
     }
+
+    case 'audiobookHero':
+    case 'audiobookPreview':
+    case 'audiobookThink':
+    case 'audiobookAsk':
+    case 'audiobookNote':
+    case 'audiobookJoin':
+    case 'audiobookCta':
+      return <AudiobookFields type={block.blockType} data={data} onChange={onChange} />
+
+    case 'audiobook':
+      return (
+        <p className="cms-help">
+          This is the old single Audiobook block. Save the page once and it is split into separate
+          sections you can edit, reorder, hide or remove.
+        </p>
+      )
 
     case 'movement':
     case 'truth':

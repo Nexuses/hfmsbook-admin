@@ -56,6 +56,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         'flipbook',
         'paris',
         'about-vineet-nayar',
+        'audiobook',
         '_next',
         'uploads',
       ])
@@ -65,7 +66,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         })
       }
 
-      const allowedTemplates: CmsPageTemplate[] = ['home', 'blank', 'faq', 'contact', 'content', 'event']
+      const allowedTemplates: CmsPageTemplate[] = ['home', 'blank', 'faq', 'contact', 'content', 'event', 'audiobook']
       if (!allowedTemplates.includes(template)) {
         return res.status(400).json({ error: 'Invalid template.' })
       }

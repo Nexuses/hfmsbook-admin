@@ -1,4 +1,5 @@
 import Head from 'next/head'
+import { hasLegacyAudiobookBlock, migrateLegacyAudiobookPage } from '@/lib/cms/audiobookMigration'
 import Link from 'next/link'
 import type { GetServerSideProps } from 'next'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -287,10 +288,13 @@ export const getServerSideProps: GetServerSideProps<EditorProps> = async (contex
     }
   }
 
+  // Old single-block Audiobook pages are converted to one block per section when opened.
+  const current = hasLegacyAudiobookBlock(page.layout) ? await migrateLegacyAudiobookPage(page) : page
+
   return {
     props: {
       ...gate.props,
-      page: toPagePublic(page),
+      page: toPagePublic(current),
     },
   }
 }

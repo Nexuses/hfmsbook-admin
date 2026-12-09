@@ -87,9 +87,37 @@ export function buildDefaultSiteSettings(): Omit<CmsSiteSettings, 'updatedAt'> {
   }
 }
 
+/** Make sure the Audiobook link exists in menus saved before the Audiobook page was added. */
+function ensureAudiobookLink(navLinks: CmsNavLink[]): CmsNavLink[] {
+  const has = navLinks.some(
+    (link) =>
+      link.href === '/audiobook' ||
+      (link.children || []).some((child) => child.href === '/audiobook'),
+  )
+  if (has) return navLinks
+  const audiobook: CmsNavLink = {
+    id: 'nav_audiobook',
+    label: 'Audiobook',
+    href: '/audiobook',
+    side: 'left',
+    isRoute: true,
+    enabled: true,
+  }
+  const bookIndex = navLinks.findIndex((link) => link.href === '/book')
+  if (bookIndex >= 0) {
+    return [...navLinks.slice(0, bookIndex + 1), audiobook, ...navLinks.slice(bookIndex + 1)]
+  }
+  const faqIndex = navLinks.findIndex((link) => link.href === '/faq')
+  if (faqIndex >= 0) {
+    return [...navLinks.slice(0, faqIndex), audiobook, ...navLinks.slice(faqIndex)]
+  }
+  return [...navLinks, audiobook]
+}
+
 /**
  * Older saved menus had a hard-coded Explore dropdown in the Header.
  * If no dropdown exists yet, inject the default Explore menu before FAQ.
+ * Also makes sure the Audiobook link is present.
  */
 export function ensureNavDropdowns(navLinks: CmsNavLink[]): CmsNavLink[] {
   if (!Array.isArray(navLinks) || navLinks.length === 0) {
@@ -98,14 +126,18 @@ export function ensureNavDropdowns(navLinks: CmsNavLink[]): CmsNavLink[] {
   const hasDropdown = navLinks.some(
     (link) => Array.isArray(link.children) && link.children.length > 0,
   )
-  if (hasDropdown) return navLinks
+  if (hasDropdown) return ensureAudiobookLink(navLinks)
 
   const explore = buildDefaultSiteSettings().navLinks.find((link) => link.id === 'nav_explore')
-  if (!explore) return navLinks
+  if (!explore) return ensureAudiobookLink(navLinks)
 
   const faqIndex = navLinks.findIndex((link) => link.href === '/faq')
   if (faqIndex >= 0) {
-    return [...navLinks.slice(0, faqIndex), explore, ...navLinks.slice(faqIndex)]
+    return ensureAudiobookLink([
+      ...navLinks.slice(0, faqIndex),
+      explore,
+      ...navLinks.slice(faqIndex),
+    ])
   }
-  return [...navLinks, explore]
+  return ensureAudiobookLink([...navLinks, explore])
 }
