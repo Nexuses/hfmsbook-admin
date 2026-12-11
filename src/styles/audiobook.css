@@ -155,15 +155,13 @@
 @media(prefers-reduced-motion:reduce){.ab-root *{animation:none!important;transition:none!important}}
 
 
-/* Hero: dark, big condensed title, 3D book on the left, listen links on the right */
-.ab-root .ab-hero{background:#fff;color:#111;padding:clamp(120px,12vw,160px) 0 clamp(60px,7vw,100px);overflow:hidden}
+/* Hero: dark, big condensed title, book cover on the left, listen links on the right */
+.ab-root .ab-hero{background:#FAFAF1;color:#111;padding:clamp(120px,12vw,160px) 0 clamp(60px,7vw,100px);overflow:hidden}
 .ab-root .ab-hero-in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,6vw,96px);align-items:center;max-width:1100px;margin:0 auto}
-.ab-root .ab-book{position:relative;justify-self:center;width:min(100%,380px);perspective:1800px;padding-right:40px}
-.ab-root .ab-book-3d{position:relative;transform-style:preserve-3d;transform:rotateY(-22deg) rotateX(1deg);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.ab-root .ab-book:hover .ab-book-3d{transform:rotateY(-14deg) rotateX(0)}
-.ab-root .ab-book-front{display:block;width:100%;border-radius:2px 5px 5px 2px;box-shadow:0 0 0 1px rgba(0,0,0,.22),-4px 0 12px -2px rgba(0,0,0,.28),inset 4px 0 6px -2px rgba(0,0,0,.22)}
-.ab-root .ab-book-pages{position:absolute;top:1.2%;bottom:1.2%;right:-28px;width:56px;transform:translateZ(-28px) rotateY(90deg);background:repeating-linear-gradient(90deg,#f4f4f0 0 2px,#cfcfc9 2px 3px),#e6e6e1;box-shadow:inset 0 0 8px rgba(0,0,0,.35)}
-.ab-root .ab-book-shadow{position:absolute;left:6%;right:2%;bottom:-26px;height:34px;background:radial-gradient(closest-side,rgba(0,0,0,.3),transparent);filter:blur(8px);z-index:-1}
+.ab-root .ab-book{position:relative;justify-self:center;width:min(100%,380px)}
+.ab-root .ab-book-3d{position:relative}
+.ab-root .ab-book-front{display:block;box-sizing:border-box;width:100%;aspect-ratio:1/1;object-fit:contain;padding:3%;background:#fff;border-radius:18px;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 14px 36px rgba(0,0,0,.18)}
+.ab-root .ab-book-pages,.ab-root .ab-book-shadow{display:none}
 .ab-root .ab-hero-copy{min-width:0}
 .ab-root .ab-hero .ab-eyebrow{font-size:clamp(.7rem,.55vw + .55rem,.82rem);font-weight:800;letter-spacing:.18em;color:#111}
 .ab-root .ab-hero h1{width:fit-content;max-width:100%;font-family:var(--font);font-weight:900;font-size:clamp(40px,5.2vw,76px);line-height:.9;letter-spacing:-.03em;text-transform:uppercase;color:#111;margin:14px 0 0}
@@ -177,7 +175,7 @@
 
 /* Author note: quote card, message left, portrait right */
 .ab-root .ab-note{padding:clamp(60px,8vw,110px) 0}
-.ab-root .ab-quote-card{position:relative;overflow:hidden;border-radius:32px;min-height:clamp(560px,52vw,720px);background:radial-gradient(70% 90% at 92% 40%,rgba(245,234,48,.28),transparent 70%),linear-gradient(110deg,#161616 35%,#262614 100%);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.06);display:flex;align-items:center}
+.ab-root .ab-quote-card{position:relative;overflow:hidden;border-radius:32px;min-height:clamp(560px,52vw,720px);background:radial-gradient(70% 90% at 92% 40%,rgba(245,234,48,.12),transparent 70%),linear-gradient(110deg,#161616 35%,#1d1d15 100%);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.06);display:flex;align-items:center}
 .ab-root .ab-quote-mark{position:absolute;left:clamp(24px,4vw,56px);top:clamp(-30px,-1vw,-10px);font-family:var(--font);font-weight:900;font-size:clamp(220px,24vw,360px);line-height:1;color:rgba(245,234,48,.16);user-select:none;pointer-events:none}
 .ab-root .ab-quote-photo{position:absolute;right:0;bottom:0;width:54%;max-height:100%;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to bottom,transparent 0,#000 30%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to bottom,transparent 0,#000 30%);mask-composite:intersect}
 .ab-root .ab-quote-photo img{width:100%;height:auto;display:block}
@@ -238,3 +236,10 @@
 }
 .ab-root #preview .ab-wrap>.ab-pcard:first-child{margin-top:0}
 .ab-root #preview:has(.ab-wrap>.ab-pcard:first-child){padding-top:24px}
+
+/* Preview section: cream background and breathing room below the player */
+.ab-root #preview{background:#FAFAF1;padding-bottom:clamp(56px,7vw,96px)}
+
+/* Community section: "Join the Humans" stays on one line (sized to fit the left column) */
+.ab-root .ab-joins .ab-h2{white-space:nowrap;font-size:clamp(28px,3.3vw,46px)}
+.ab-root .ab-joins .ab-h2 .hand-highlight{font-size:clamp(24px,2.8vw,40px)}

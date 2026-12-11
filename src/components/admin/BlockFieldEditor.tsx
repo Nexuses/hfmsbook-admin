@@ -6,6 +6,7 @@ import { HERO_DEFAULTS } from '@/lib/cms/heroDefaults'
 import { ArrayReorder } from '@/components/admin/ArrayReorder'
 import { MediaPicker } from '@/components/admin/MediaPicker'
 import { RichTextEditor } from '@/components/admin/RichTextEditor'
+import { buildDefaultLitFestsData } from '@/data/litFests'
 import { FEATURES } from '@/data/site'
 import { buildDefaultBookAnimationData } from '@/lib/cms/bookDefaults'
 import {
@@ -1090,6 +1091,143 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
                   }}
                 >
                   Remove tile
+                </button>
+              </div>
+            )}
+          />
+        </div>
+      )
+    }
+
+    case 'litFestsA':
+    case 'litFestsB': {
+      const defaults = buildDefaultLitFestsData()
+      const heading = Object.keys(asRecord(data.heading)).length ? asRecord(data.heading) : defaults.heading
+      const source = Array.isArray(data.festivals) ? asArray(data.festivals) : defaults.festivals
+      const festivals = source.map((entry, index) => {
+        const f = asRecord(entry)
+        return {
+          id: text(f.id) || `fest_${index + 1}`,
+          city: text(f.city),
+          name: text(f.name),
+          runs: text(f.runs),
+          month: text(f.month),
+          day: text(f.day),
+          weekday: text(f.weekday),
+          fullDate: text(f.fullDate),
+          year: text(f.year),
+          time: text(f.time),
+          venue: text(f.venue),
+          image: text(f.image),
+          imageAlt: text(f.imageAlt),
+          comingSoon: Boolean(f.comingSoon),
+        }
+      })
+      type Fest = (typeof festivals)[number]
+      const setFests = (next: Fest[]) => patch({ festivals: next })
+
+      return (
+        <div className="cms-fields">
+          <div className="cms-inline-actions">
+            <button type="button" className="cms-ghost-btn" onClick={() => onChange(structuredClone(defaults))}>
+              Load site defaults
+            </button>
+          </div>
+          <HeadingEditor
+            heading={heading}
+            fields={['titleLead', 'titleHighlight', 'lede']}
+            onChange={(next) => patch({ heading: next })}
+          />
+          <h3>Festivals (drag to reorder)</h3>
+          <ArrayReorder
+            items={festivals}
+            getKey={(item) => item.id}
+            onChange={setFests}
+            addLabel="Add festival"
+            onAdd={() =>
+              setFests([
+                ...festivals,
+                {
+                  id: `fest_${Date.now()}`,
+                  city: 'New city',
+                  name: 'New festival',
+                  runs: '',
+                  month: 'JAN',
+                  day: '01',
+                  weekday: '',
+                  fullDate: '',
+                  year: '',
+                  time: '',
+                  venue: '',
+                  image: '',
+                  imageAlt: '',
+                  comingSoon: true,
+                },
+              ])
+            }
+            renderItem={(item, _index, { update, remove }) => (
+              <div className="cms-subgrid">
+                <Field label="Festival name">
+                  <input value={item.name} onChange={(e) => update({ ...item, name: e.target.value })} />
+                </Field>
+                <Field label="City label (on the photo)">
+                  <input value={item.city} onChange={(e) => update({ ...item, city: e.target.value })} />
+                </Field>
+                <Field label="Festival run (e.g. 14 – 18 Jan 2027, optional)">
+                  <input value={item.runs} onChange={(e) => update({ ...item, runs: e.target.value })} />
+                </Field>
+                <Field label="Coming soon (shows TBA for date, time and venue)">
+                  <input
+                    type="checkbox"
+                    checked={item.comingSoon}
+                    onChange={(e) => update({ ...item, comingSoon: e.target.checked })}
+                  />
+                </Field>
+                <Field label="Month tile (e.g. DEC)">
+                  <input value={item.month} onChange={(e) => update({ ...item, month: e.target.value })} />
+                </Field>
+                <Field label="Day tile (e.g. 19)">
+                  <input value={item.day} onChange={(e) => update({ ...item, day: e.target.value })} />
+                </Field>
+                <Field label="Weekday (e.g. Saturday)">
+                  <input value={item.weekday} onChange={(e) => update({ ...item, weekday: e.target.value })} />
+                </Field>
+                <Field label="Full date (e.g. 19 Dec 2026)">
+                  <input value={item.fullDate} onChange={(e) => update({ ...item, fullDate: e.target.value })} />
+                </Field>
+                <Field label="Year (e.g. 2026)">
+                  <input value={item.year} onChange={(e) => update({ ...item, year: e.target.value })} />
+                </Field>
+                <Field label="Time (e.g. 12:30 – 1:15 PM)">
+                  <input value={item.time} onChange={(e) => update({ ...item, time: e.target.value })} />
+                </Field>
+                <Field label="Venue">
+                  <textarea
+                    rows={2}
+                    value={item.venue}
+                    onChange={(e) => update({ ...item, venue: e.target.value })}
+                  />
+                </Field>
+                <MediaUrlField
+                  label="Photo"
+                  value={item.image}
+                  kind="image"
+                  onChange={(url) => update({ ...item, image: url })}
+                />
+                <Field label="Photo alt text">
+                  <input value={item.imageAlt} onChange={(e) => update({ ...item, imageAlt: e.target.value })} />
+                </Field>
+                <button
+                  type="button"
+                  className="cms-ghost-btn"
+                  onMouseDown={(event) => event.stopPropagation()}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    remove()
+                  }}
+                >
+                  Remove festival
                 </button>
               </div>
             )}

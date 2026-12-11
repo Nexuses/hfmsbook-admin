@@ -276,7 +276,7 @@ export function buildDefaultAudiobookData(): AudiobookData {
     },
     join: {
       eyebrow: 'The community',
-      headingBefore: 'Join the\nHumans',
+      headingBefore: 'Join the Humans',
       headingHighlight: 'First community',
       lead: 'Vineet’s best ideas, delivered to you on WhatsApp and email. No need to go looking.',
       perks: [
@@ -420,7 +420,7 @@ export function resolveAudiobookSection<T extends AudiobookBlockType>(
     const legacy = join.headingBefore === 'Join the Humans First' && join.headingHighlight === 'community'
     const previous = join.headingBefore === 'Join the' && join.headingHighlight === 'Humans First community'
     if (legacy || previous) {
-      join.headingBefore = 'Join the\nHumans'
+      join.headingBefore = 'Join the Humans'
       join.headingHighlight = 'First community'
     }
   }

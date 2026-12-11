@@ -1,3 +1,4 @@
+import { withLitFests } from '@/lib/cms/litFestsInject'
 import Head from 'next/head'
 import { hasLegacyAudiobookBlock, migrateLegacyAudiobookPage } from '@/lib/cms/audiobookMigration'
 import Link from 'next/link'
@@ -294,7 +295,11 @@ export const getServerSideProps: GetServerSideProps<EditorProps> = async (contex
   return {
     props: {
       ...gate.props,
-      page: toPagePublic(current),
+      page: withLitFestsOnHome(toPagePublic(current)),
     },
   }
+}
+
+function withLitFestsOnHome<T extends { template: string; layout: CmsBlock[] }>(page: T): T {
+  return page.template === 'home' ? { ...page, layout: withLitFests(page.layout) } : page
 }
