@@ -74,7 +74,6 @@ function CardA({ fest }: { fest: LitFest }) {
         </p>
       </div>
       <div className="lfa-photo">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={fest.image} alt={fest.imageAlt} loading="lazy" />
         <span className="lfa-city">{fest.city}</span>
       </div>
@@ -151,7 +150,6 @@ function RowB({ fest }: { fest: LitFest }) {
   return (
     <li className={`lfb-row${soon ? ' lfb-row--soon' : ''}`}>
       <div className="lfb-img">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={fest.image} alt={fest.imageAlt} loading="lazy" />
         <span className="lfb-city">{fest.city}</span>
       </div>
