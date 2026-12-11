@@ -2,6 +2,8 @@ import { AuthorHero, type AuthorHeroCmsData } from '@/components/sections/Author
 import { BookAnimation } from '@/components/sections/BookAnimation'
 import { Cities } from '@/components/sections/Cities'
 import { CityEvents, type CityEventsCmsData } from '@/components/sections/CityEvents'
+import { LitFestsA, LitFestsB } from '@/components/sections/LitFests'
+import type { LitFestsCmsData } from '@/data/litFests'
 import { Hero, type HeroCmsData } from '@/components/sections/Hero'
 import { richBodyToHtml } from '@/lib/cms/sanitizeHtml'
 import { AudiobookLegacyBlock, renderAudiobookBlock } from '@/components/sections/audiobook/blocks'
@@ -371,6 +373,10 @@ function renderBlockContent(block: CmsBlock) {
       return <BookAnimation cmsData={block.data as BookAnimationCmsData} />
     case 'cities':
       return <Cities cmsData={block.data as CitiesData} />
+    case 'litFestsA':
+      return <LitFestsA cmsData={block.data as LitFestsCmsData} />
+    case 'litFestsB':
+      return <LitFestsB cmsData={block.data as LitFestsCmsData} />
     case 'cityEvents':
       return <CityEvents cmsData={block.data as CityEventsCmsData} />
     case 'authorHero':

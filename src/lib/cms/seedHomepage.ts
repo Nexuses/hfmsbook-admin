@@ -1,6 +1,7 @@
 import { AUDIOBOOK_META, AUDIOBOOK_PAGE_SLUG } from '@/data/audiobook'
 import { CITIES, CITIES_HEADING } from '@/data/cities'
 import { FAQ_HEADING, FAQ_ITEMS, FAQ_META } from '@/data/faq'
+import { buildDefaultLitFestsData } from '@/data/litFests'
 import { FEATURES } from '@/data/site'
 import { TESTIMONIALS_HEADING, TESTIMONIAL_ROWS } from '@/data/testimonials'
 import { buildDefaultBookAnimationData } from './bookDefaults'
@@ -44,6 +45,8 @@ function homepageLayout(): CmsBlock[] {
       },
     }),
   )
+  layout.push(createBlock('litFestsA', { data: buildDefaultLitFestsData() }))
+  layout.push(createBlock('litFestsB', { data: buildDefaultLitFestsData() }))
   layout.push(createBlock('cityEvents', { data: buildDefaultCityEventsData() }))
   layout.push(createBlock('authorHero', { data: buildDefaultAuthorHeroData() }))
   layout.push(createBlock('mosaic', { data: buildDefaultMosaicData() }))
