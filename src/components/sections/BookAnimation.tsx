@@ -28,6 +28,7 @@ export function BookAnimation({ cmsData }: { cmsData?: BookAnimationCmsData } = 
 
           <div className="hf-visual" id="hf-visual">
             <div className="hf-approach-line" id="hf-approach-line" aria-hidden="true" />
+            <div className="hf-approach-line" id="hf-approach-link" aria-hidden="true" />
             <div className="hf-approach-dot" id="hf-approach-dot" aria-hidden="true" />
             <div className="hf-circle" id="hf-circle" aria-hidden="true" />
 

@@ -20,3 +20,52 @@
   gap: 8px;
   margin-top: 8px;
 }
+
+/* ---- Per-section design settings (set from the visual editor) ---- */
+.cms-section-style {
+  position: relative;
+  isolation: isolate;
+}
+.cms-section-style.has-bg {
+  background-color: var(--ss-bg);
+}
+.cms-section-style.has-bg > * {
+  background-color: transparent !important;
+}
+.cms-section-style.has-bg-image {
+  background-image: var(--ss-bg-image);
+  background-size: cover;
+  background-position: center;
+}
+.cms-section-style.has-bg-image::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, var(--ss-overlay, 0));
+  z-index: -1;
+  pointer-events: none;
+}
+.cms-section-style.has-color h1,
+.cms-section-style.has-color h2,
+.cms-section-style.has-color h3,
+.cms-section-style.has-color h4,
+.cms-section-style.has-color p,
+.cms-section-style.has-color li,
+.cms-section-style.has-color span {
+  color: var(--ss-color);
+}
+.cms-section-style.has-max > * {
+  max-width: var(--ss-max);
+  margin-left: auto;
+  margin-right: auto;
+}
+@media (max-width: 767px) {
+  .cms-section-style.hide-on-mobile {
+    display: none !important;
+  }
+}
+@media (min-width: 768px) {
+  .cms-section-style.hide-on-desktop {
+    display: none !important;
+  }
+}

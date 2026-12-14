@@ -1,10 +1,13 @@
+import { withLitFests } from '@/lib/cms/litFestsInject'
 import Head from 'next/head'
 import { hasLegacyAudiobookBlock, migrateLegacyAudiobookPage } from '@/lib/cms/audiobookMigration'
 import Link from 'next/link'
 import type { GetServerSideProps } from 'next'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AdminChrome } from '@/components/admin/AdminChrome'
 import { BlockBuilder } from '@/components/admin/BlockBuilder'
+import { VisualEditor } from '@/components/admin/VisualEditor'
+import { useLayoutHistory } from '@/hooks/useLayoutHistory'
 import { requireAdminPage, type AdminSessionProps } from '@/lib/cms/adminGuard'
 import { findPageById, toPagePublic } from '@/lib/cms/collections'
 import type { CmsBlock, CmsPagePublic, CmsPageStatus } from '@/lib/cms/types'
@@ -21,7 +24,10 @@ function publicHref(page: Pick<CmsPagePublic, 'slug' | 'template'>) {
 
 export default function AdminPageEditor({ email, page: initialPage }: EditorProps) {
   const [page, setPage] = useState(initialPage)
-  const [layout, setLayout] = useState<CmsBlock[]>(initialPage.layout)
+  const history = useLayoutHistory(initialPage.layout)
+  const { layout, setLayout } = history
+  const [historyTick, setHistoryTick] = useState(0)
+  const [mode, setMode] = useState<'visual' | 'structure'>('visual')
   const [title, setTitle] = useState(initialPage.title)
   const [slug, setSlug] = useState(initialPage.slug)
   const [status, setStatus] = useState<CmsPageStatus>(initialPage.status)
@@ -102,7 +108,7 @@ export default function AdminPageEditor({ email, page: initialPage }: EditorProp
         return
       }
       setPage(data.page)
-      setLayout(data.page.layout)
+      history.reset(data.page.layout)
       setTitle(data.page.title)
       setSlug(data.page.slug)
       setStatus(data.page.status)
@@ -132,6 +138,14 @@ export default function AdminPageEditor({ email, page: initialPage }: EditorProp
   useEffect(() => {
     saveRef.current = () => savePage()
   })
+
+  const undo = useCallback(() => {
+    if (history.undo()) setHistoryTick((n) => n + 1)
+  }, [history])
+  const redo = useCallback(() => {
+    if (history.redo()) setHistoryTick((n) => n + 1)
+  }, [history])
+  const saveFromChild = useCallback(() => void saveRef.current(), [])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -261,12 +275,42 @@ export default function AdminPageEditor({ email, page: initialPage }: EditorProp
         </section>
 
         <section className="cms-panel">
-          <h2>Page builder</h2>
-          <p className="cms-help">
-            Drag blocks from the library onto the page to add them, and drag the ⋮⋮ handle to reorder.
-            Duplicate a block to reuse it. Disable a block to hide it without deleting.
-          </p>
-          <BlockBuilder layout={layout} onChange={setLayout} />
+          <div className="cms-row-actions" style={{ marginBottom: 10 }}>
+            <h2 style={{ margin: 0 }}>Page builder</h2>
+            <div className="cms-ve-devices" role="tablist" aria-label="Editing mode">
+              <button type="button" className={mode === 'visual' ? 'is-active' : ''} onClick={() => setMode('visual')}>
+                Visual editor
+              </button>
+              <button type="button" className={mode === 'structure' ? 'is-active' : ''} onClick={() => setMode('structure')}>
+                Structure (list)
+              </button>
+            </div>
+          </div>
+          {mode === 'visual' ? (
+            <VisualEditor
+              pageId={page.id}
+              layout={layout}
+              onChange={setLayout}
+              onUndo={undo}
+              onRedo={redo}
+              onSave={saveFromChild}
+              canUndo={history.canUndo}
+              canRedo={history.canRedo}
+              historyTick={historyTick}
+              dirty={dirty}
+              busy={busy}
+              published={status === 'published'}
+              onPublish={() => void savePage('published')}
+            />
+          ) : (
+            <>
+              <p className="cms-help">
+                Drag blocks from the library onto the page to add them, and drag the ⋮⋮ handle to reorder.
+                Duplicate a block to reuse it. Disable a block to hide it without deleting.
+              </p>
+              <BlockBuilder layout={layout} onChange={(next) => setLayout(next)} />
+            </>
+          )}
         </section>
       </AdminChrome>
     </>
@@ -294,7 +338,11 @@ export const getServerSideProps: GetServerSideProps<EditorProps> = async (contex
   return {
     props: {
       ...gate.props,
-      page: toPagePublic(current),
+      page: withLitFestsOnHome(toPagePublic(current)),
     },
   }
+}
+
+function withLitFestsOnHome<T extends { template: string; layout: CmsBlock[] }>(page: T): T {
+  return page.template === 'home' ? { ...page, layout: withLitFests(page.layout) } : page
 }

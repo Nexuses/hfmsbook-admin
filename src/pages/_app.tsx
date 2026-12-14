@@ -16,6 +16,7 @@ import '@/styles/book-flipbook.css'
 import '@/styles/mosaic.css'
 import '@/styles/city-events.css'
 import '@/styles/cities-cards.css'
+import '@/styles/lit-fests.css'
 import '@/styles/author-hero.css'
 import '@/styles/testimonials.css'
 import '@/styles/scroll-reveal.css'
@@ -27,6 +28,7 @@ import '@/styles/admin.css'
 import '@/styles/cms-admin.css'
 import '@/styles/cms-editor.css'
 import '@/styles/cms-buttons.css'
+import '@/styles/cms-visual.css'
 
 export default function App({ Component, pageProps }: AppProps) {
   return (

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
 import type { AudiobookPreviewData } from '@/data/audiobook'
 import { PlayPauseIcon } from './PlatformIcons'
 import { SectionHeading } from './SectionHeading'
@@ -15,8 +15,32 @@ const BAR_HEIGHTS = Array.from({ length: BAR_COUNT }, (_, i) =>
   ),
 )
 
-/** Free preview card. Also owns the floating listen bar, which shares the same player. */
-export function PreviewPlayer({ data }: { data: AudiobookPreviewData }) {
+/** The section frame (heading + wrapper), or nothing extra when the card sits inside the hero. */
+function Shell({ embedded, data, children }: { embedded: boolean; data: AudiobookPreviewData; children: ReactNode }) {
+  if (embedded) return <>{children}</>
+  return (
+    <section className="ab-sec ab-center" id="preview">
+      <div className="ab-wrap">
+        <SectionHeading eyebrow={data.eyebrow} before={data.headingBefore} highlight={data.headingHighlight} />
+        {children}
+      </div>
+    </section>
+  )
+}
+
+type AlbumArt = { image: string; alt: string }
+
+/** Free preview card. Also owns the floating listen bar, which shares the same player.
+ *  With `album`, renders the hero's album-art card: square cover with a hover play button, soundwave below. */
+export function PreviewPlayer({
+  data,
+  embedded = false,
+  album,
+}: {
+  data: AudiobookPreviewData
+  embedded?: boolean
+  album?: AlbumArt
+}) {
   const platforms = data.platforms
   const player = usePreviewPlayer(data.audioUrl, data.seconds)
   const { pos, dur, playing, toggle, seek, analyserRef } = player
@@ -24,19 +48,84 @@ export function PreviewPlayer({ data }: { data: AudiobookPreviewData }) {
   const progress = dur ? pos / dur : 0
   const waveRef = useRef<HTMLDivElement>(null)
   useLiveBars(waveRef, analyserRef, playing, progress)
-  const cardClass = ['ab-pcard', playing ? 'ab-playing' : '']
+  const cardClass = ['ab-pcard', embedded ? 'ab-pcard-embed' : '', playing ? 'ab-playing' : '']
     .filter(Boolean)
     .join(' ')
 
+  const wave = (
+    <>
+      <div
+        ref={waveRef}
+        className="ab-pwave"
+        role="slider"
+        tabIndex={0}
+        aria-label="Seek"
+        aria-valuemin={0}
+        aria-valuemax={Math.round(dur)}
+        aria-valuenow={Math.round(pos)}
+        onClick={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect()
+          seek((event.clientX - rect.left) / rect.width)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight') seek(progress + 0.05)
+          if (event.key === 'ArrowLeft') seek(progress - 0.05)
+        }}
+      >
+        {heights.map((height, index) => (
+          <i
+            key={index}
+            className={index / BAR_COUNT < progress ? 'ab-on' : undefined}
+            style={{ height: `${height}%` }}
+          />
+        ))}
+      </div>
+    </>
+  )
+  const times = (
+    <div className="ab-ptimes">
+      <span>{formatTime(pos)}</span>
+      <span>{formatTime(dur)}</span>
+    </div>
+  )
+
+  const listenBar = (
+    <StickyListenBar
+      data={data}
+      platforms={platforms}
+      playing={playing}
+      onToggle={toggle}
+      watchId="audiobook-hero"
+    />
+  )
+
+  if (album) {
+    return (
+      <>
+        <div className={['ab-album', playing ? 'ab-playing' : ''].filter(Boolean).join(' ')}>
+          <button
+            type="button"
+            className="ab-album-art"
+            onClick={toggle}
+            aria-label={playing ? 'Pause preview' : 'Play preview'}
+          >
+            {album.image ? <img src={album.image} alt={album.alt} /> : null}
+            <span className="ab-album-overlay" aria-hidden="true">
+              <span className="ab-album-play">
+                <PlayPauseIcon playing={playing} />
+              </span>
+            </span>
+          </button>
+          {wave}
+        </div>
+        {listenBar}
+      </>
+    )
+  }
+
   return (
     <>
-    <section className="ab-sec ab-center" id="preview">
-      <div className="ab-wrap">
-        <SectionHeading
-          eyebrow={data.eyebrow}
-          before={data.headingBefore}
-          highlight={data.headingHighlight}
-        />
+    <Shell embedded={embedded} data={data}>
         <div className={cardClass}>
           <div className="ab-pcover" aria-hidden="true">
             <img src={data.coverImage} alt="" />
@@ -79,47 +168,12 @@ export function PreviewPlayer({ data }: { data: AudiobookPreviewData }) {
               </button>
             </div>
           </div>
-          <div
-            ref={waveRef}
-            className="ab-pwave"
-            role="slider"
-            tabIndex={0}
-            aria-label="Seek"
-            aria-valuemin={0}
-            aria-valuemax={Math.round(dur)}
-            aria-valuenow={Math.round(pos)}
-            onClick={(event) => {
-              const rect = event.currentTarget.getBoundingClientRect()
-              seek((event.clientX - rect.left) / rect.width)
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'ArrowRight') seek(progress + 0.05)
-              if (event.key === 'ArrowLeft') seek(progress - 0.05)
-            }}
-          >
-            {heights.map((height, index) => (
-              <i
-                key={index}
-                className={index / BAR_COUNT < progress ? 'ab-on' : undefined}
-                style={{ height: `${height}%` }}
-              />
-            ))}
-          </div>
-          <div className="ab-ptimes">
-            <span>{formatTime(pos)}</span>
-            <span>{formatTime(dur)}</span>
-          </div>
+          {wave}
+          {times}
           </div>
         </div>
-      </div>
-    </section>
-    <StickyListenBar
-      data={data}
-      platforms={platforms}
-      playing={playing}
-      onToggle={toggle}
-      watchId="audiobook-hero"
-    />
+    </Shell>
+    {listenBar}
     </>
   )
 }

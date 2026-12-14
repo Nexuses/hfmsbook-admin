@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 
-type YtPlayer = {
+export type YtPlayer = {
   playVideo: () => void
   pauseVideo: () => void
   mute: () => void
+  unMute: () => void
+  setVolume: (volume: number) => void
   seekTo: (seconds: number, allowSeekAhead: boolean) => void
   getCurrentTime: () => number
   destroy: () => void
+  /** Undocumented but long-standing: unloadModule('captions') turns off auto captions. */
+  unloadModule?: (name: string) => void
 }
 
 type YtNamespace = {
@@ -33,7 +37,7 @@ declare global {
 
 let apiPromise: Promise<YtNamespace> | null = null
 
-function loadYoutubeApi(): Promise<YtNamespace> {
+export function loadYoutubeApi(): Promise<YtNamespace> {
   if (typeof window === 'undefined') return Promise.reject(new Error('no window'))
   if (window.YT?.Player) return Promise.resolve(window.YT)
   if (!apiPromise) {

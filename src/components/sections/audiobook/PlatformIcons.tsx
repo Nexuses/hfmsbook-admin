@@ -1,11 +1,13 @@
 import type { PlatformIconKey } from '@/data/audiobook'
 
-// The platforms' own logos, kept in public/assets/audiobook/logos.
+// The platforms' own logos, kept in public/assets/audiobook/logos (Google Play: public/playstore.png).
 const LOGOS: Record<Exclude<PlatformIconKey, 'generic'>, string> = {
   spotify: '/assets/audiobook/logos/spotify.svg',
   audible: '/assets/audiobook/logos/audible.svg',
   abn: '/assets/audiobook/logos/audiobooksnow.png',
   kobo: '/assets/audiobook/logos/kobo.png',
+  googleplay: '/playstore.png',
+  chirp: '/assets/audiobook/logos/chirp.svg',
 }
 
 export function PlatformIcon({ name }: { name: PlatformIconKey }) {

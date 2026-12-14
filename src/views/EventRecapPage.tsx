@@ -125,6 +125,35 @@ export function EventRecapPage({ recap }: EventRecapPageProps) {
           </section>
         ) : null}
 
+        {recap.feature ? (
+          <section className="event-recap-section event-recap-feature" aria-label={recap.feature.title}>
+            <div className="event-recap-wrap">
+              <h2 className="event-recap-section-title">{recap.feature.title}</h2>
+              <p className="event-recap-feature-body">{recap.feature.body}</p>
+              <a
+                className="btn event-recap-feature-cta"
+                href={recap.feature.ctaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {recap.feature.ctaLabel}
+                <span aria-hidden="true">&nbsp;→</span>
+              </a>
+              {recap.feature.youtubeId ? (
+                <div className="event-recap-video-frame">
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${recap.feature.youtubeId}?rel=0`}
+                    title={recap.feature.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    loading="lazy"
+                  />
+                </div>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+
         <section className="event-recap-section event-recap-gallery-section" aria-label={`${recap.city} event glimpses`}>
           <div className="event-recap-wrap event-recap-wrap--wide">
             <h2 className="event-recap-section-title">

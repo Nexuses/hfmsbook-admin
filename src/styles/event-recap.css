@@ -624,3 +624,23 @@
     font-size: 30px;
   }
 }
+
+/* "Featured by" block above Event Glimpses: everything centred */
+.event-recap-feature {
+  text-align: center;
+}
+.event-recap-feature .event-recap-section-title {
+  white-space: normal;
+}
+.event-recap-feature-body {
+  max-width: 58ch;
+  margin: 16px auto 0;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.6;
+}
+.event-recap-feature-cta {
+  margin-top: 24px;
+  text-decoration: none;
+}

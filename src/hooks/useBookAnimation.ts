@@ -36,6 +36,8 @@ export function useBookAnimation(
     const circle = root.querySelector('#hf-circle') as HTMLElement | null
     const approachLine = root.querySelector('#hf-approach-line') as HTMLElement | null
     const approachDot = root.querySelector('#hf-approach-dot') as HTMLElement | null
+    // Joins the hero video card (above) to the approach dot, so the line reads as one continuous thread.
+    const approachLink = root.querySelector('#hf-approach-link') as HTMLElement | null
     const blocksWrap = root.querySelector('#hf-blocks') as HTMLElement | null
     const cta = root.querySelector('#hf-cta') as HTMLButtonElement | null
     const heroCap = root.querySelector('#hf-heroCap') as HTMLElement | null
@@ -232,7 +234,7 @@ export function useBookAnimation(
     }
 
     function clearApproachStyles() {
-      ;[circle, bookScene, approachLine, approachDot].forEach((el) => {
+      ;[circle, bookScene, approachLine, approachDot, approachLink].forEach((el) => {
         if (!el) return
         el.style.position = ''
         el.style.left = ''
@@ -252,6 +254,7 @@ export function useBookAnimation(
         clearApproachStyles()
         if (approachLine) approachLine.style.display = 'none'
         if (approachDot) approachDot.style.display = 'none'
+        if (approachLink) approachLink.style.display = 'none'
         circle!.style.opacity = '0'
         bookScene!.style.opacity = '0'
         hideFlipbook()
@@ -269,7 +272,20 @@ export function useBookAnimation(
       const lineGrowT = easeInOut(clamp((t - 0.2) / 0.45))
       const zoomT = easeInOut(clamp((t - 0.55) / 0.45))
 
-      const lineHeight = lerp(lerp(12, 40, stubT), maxLineHeight, lineGrowT)
+      const dotSize = lerp(10, lerp(18, 28, lineGrowT), stubT)
+
+      // The hero video above stays full size and scrolls away (it no longer shrinks out of the way),
+      // so the line top (and the dot riding on it) must stop at the video's bottom edge rather than
+      // climb over it. Once the video has scrolled off, the line rises to its usual height.
+      const heroVideo = document.querySelector('#hero-video .hvx-media')
+      const videoBottom = heroVideo ? Math.max(0, heroVideo.getBoundingClientRect().bottom) : 0
+      // Clear breathing room between the video and the dot.
+      const videoGap = Math.max(96, window.innerHeight * 0.16)
+      const minLineTopY = heroVideo ? videoBottom + videoGap + dotSize / 2 : 0
+      const lineHeight = Math.min(
+        lerp(lerp(12, 40, stubT), maxLineHeight, lineGrowT),
+        Math.max(0, lineAnchorY - minLineTopY),
+      )
       const lineTopY = lineAnchorY - lineHeight
       const lineOpacity = lerp(1, 0, easeInOut(clamp((zoomT - 0.08) / 0.5)))
 
@@ -289,7 +305,6 @@ export function useBookAnimation(
         }
       }
 
-      const dotSize = lerp(10, lerp(18, 28, lineGrowT), stubT)
       const dotOpacity = lineGrowT > 0.02 ? lerp(1, 0, easeInOut(clamp(zoomT / 0.75))) : stubT > 0 ? 1 : 0
       const circleLeadOpacity = t > 0.18 ? easeInOut(clamp((lineGrowT - 0.1) / 0.9)) : 0
 
@@ -310,6 +325,28 @@ export function useBookAnimation(
         }
       }
 
+      if (approachLink) {
+        // From the bottom of the hero video card down to the top of the dot. Fades with the line below.
+        const video = heroVideo
+        const dotVisible = approachDot?.style.display === 'block'
+        const linkTop = videoBottom
+        const linkBottom = lineTopY - (dotVisible ? dotSize / 2 : 0)
+        const linkHeight = linkBottom - linkTop
+        const showLink = Boolean(video) && linkHeight > 2 && lineOpacity > 0.02
+        approachLink.style.display = showLink ? 'block' : 'none'
+        if (showLink) {
+          approachLink.style.position = 'fixed'
+          approachLink.style.left = '50%'
+          approachLink.style.top = `${linkTop}px`
+          approachLink.style.width = '2px'
+          approachLink.style.height = `${linkHeight}px`
+          approachLink.style.transform = 'translateX(-50%)'
+          approachLink.style.background = '#a8a8a8'
+          approachLink.style.opacity = String(lineOpacity)
+          approachLink.style.zIndex = '0'
+        }
+      }
+
       const minCircleScale = Math.max(APPROACH_ZOOM_START, dotSize / circleDiameter)
       const circleGrowT = Math.max(lineGrowT, zoomT * 0.35)
       const circleScale = lerp(
@@ -321,7 +358,15 @@ export function useBookAnimation(
 
       circle!.style.position = 'fixed'
       circle!.style.left = '50%'
-      circle!.style.top = `${lerp(lineTopY, stageCenterY, Math.max(circleGrowT, zoomT))}px`
+      // Like the dot, the growing circle never rises over the hero video while it is still on screen.
+      const circleFreeY = lerp(lineTopY, stageCenterY, Math.max(circleGrowT, zoomT))
+      const circleCenterY = Math.max(
+        circleFreeY,
+        heroVideo ? videoBottom + videoGap + (circleDiameter * circleScale) / 2 : 0,
+      )
+      // The book rides inside the circle, so it moves down by the same amount.
+      const circlePush = circleCenterY - circleFreeY
+      circle!.style.top = `${circleCenterY}px`
       circle!.style.width = `${circleDiameter}px`
       circle!.style.height = `${circleDiameter}px`
       circle!.style.opacity = String(circleOpacity * (zoomT > 0 ? 1 : circleGrowT))
@@ -330,7 +375,7 @@ export function useBookAnimation(
 
       const bookScale = lerp(0, APPROACH_ZOOM_END, zoomT)
       const bookOpacity = easeInOut(clamp((zoomT - 0.18) / 0.82))
-      const bookY = lerp(lineTopY, stageCenterY, zoomT)
+      const bookY = lerp(lineTopY, stageCenterY, zoomT) + circlePush
 
       bookScene!.style.position = 'fixed'
       bookScene!.style.left = '50%'
@@ -470,6 +515,7 @@ export function useBookAnimation(
         clearApproachStyles()
         if (approachLine) approachLine.style.display = 'none'
         if (approachDot) approachDot.style.display = 'none'
+        if (approachLink) approachLink.style.display = 'none'
       }
 
       bookScene!.style.opacity = ''
@@ -644,6 +690,7 @@ export function useBookAnimation(
 
       if (approachLine) approachLine.style.display = 'none'
       if (approachDot) approachDot.style.display = 'none'
+      if (approachLink) approachLink.style.display = 'none'
       applyFrame(scrollProgress, false)
     }
 

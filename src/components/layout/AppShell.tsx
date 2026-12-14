@@ -8,6 +8,7 @@ import { useMobileMenu } from '@/hooks/useMobileMenu'
 import { useNavSpy } from '@/hooks/useNavSpy'
 import { useReveal } from '@/hooks/useReveal'
 import { useScrollProgress } from '@/hooks/useScrollProgress'
+import { useSmoothScroll } from '@/hooks/useSmoothScroll'
 import { useTiltCard } from '@/hooks/useTiltCard'
 import { ContactModal } from '@/components/modals/ContactModal'
 import { JoinModal } from '@/components/modals/JoinModal'
@@ -33,6 +34,7 @@ export function AppShell({ children }: AppShellProps) {
   const isAdmin = router.pathname.startsWith('/admin')
 
   useScrollProgress(FEATURES.movement && isHome && !isAdmin)
+  useSmoothScroll(!isAdmin)
   useReveal()
   useMagnetic()
   useTiltCard()

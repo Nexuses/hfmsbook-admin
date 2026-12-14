@@ -21,6 +21,7 @@ type SectionConfig = {
   fields: FieldDef[]
   lists?: ListDef[]
   platforms?: string
+  toggles?: { label: string; path: string }[]
   nudges?: boolean
   paragraphs?: boolean
 }
@@ -30,6 +31,8 @@ const ICON_OPTIONS: { value: PlatformIconKey; label: string }[] = [
   { value: 'audible', label: 'Audible logo' },
   { value: 'abn', label: 'AudiobooksNow logo' },
   { value: 'kobo', label: 'Kobo logo' },
+  { value: 'googleplay', label: 'Google Play Books logo' },
+  { value: 'chirp', label: 'Chirp logo' },
   { value: 'generic', label: 'Generic link icon' },
 ]
 
@@ -46,6 +49,7 @@ const CONFIG: Record<AudiobookBlockType, SectionConfig> = {
       { label: 'Book cover image', path: 'coverImage', media: 'image' },
       { label: 'Cover alt text', path: 'coverAlt' },
     ],
+    toggles: [{ label: 'Show the free preview player under the cover', path: 'showPlayer' }],
     platforms: 'Listen buttons',
   },
   audiobookPreview: {
@@ -156,7 +160,7 @@ export function AudiobookFields({ type, data, onChange }: AudiobookFieldsProps) 
   function commit(next: Record<string, unknown>) {
     // Keep admin-only extras that are not part of the section's own content.
     const extras: Record<string, unknown> = {}
-    for (const key of ['textStyles', 'textSizes', 'extraButtons']) {
+    for (const key of ['textStyles', 'textSizes', 'extraButtons', 'sectionStyle', 'elementStyles']) {
       if (data[key] !== undefined) extras[key] = data[key]
     }
     onChange({ ...next, ...extras })
@@ -203,6 +207,17 @@ export function AudiobookFields({ type, data, onChange }: AudiobookFieldsProps) 
           )
         })}
       </div>
+
+      {(config.toggles || []).map((toggle) => (
+        <label key={toggle.path} className="cms-toggle">
+          <input
+            type="checkbox"
+            checked={getPath(resolved, toggle.path) !== false}
+            onChange={(e) => set(toggle.path, e.target.checked)}
+          />
+          {toggle.label}
+        </label>
+      ))}
 
       {(config.lists || []).map((list) => {
         const items = (getPath(resolved, list.path) as string[]) || []

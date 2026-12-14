@@ -3,13 +3,8 @@ import { useRouter } from 'next/router'
 import { BOOK_AVAILABILITY } from '../../data/bookPageContent'
 import { HERO_DEFAULTS } from '../../lib/cms/heroDefaults'
 import { resolveNavHref } from '../../utils/nav'
-import { useModal } from '../../context/ModalContext'
-import { revealDelay } from '../../utils/reveal'
 import { readButtons } from '../../lib/cms/buttons'
-import { HeroLoopVideo } from './HeroLoopVideo'
-
-/** The hero plays the first N seconds of the video muted, on a loop. */
-const HERO_LOOP_SECONDS = 10
+import { HeroVideoSection } from './HeroVideoSection'
 
 export type HeroCmsData = {
   headingLead?: string
@@ -37,8 +32,6 @@ function parseYoutubeId(value?: string): string {
 export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
   const router = useRouter()
   const [entered, setEntered] = useState(false)
-  const [loopVideo, setLoopVideo] = useState(false)
-  const { openYoutubeVideo } = useModal()
   const citiesHref = resolveNavHref(
     { href: '#cities-cards', sectionId: 'cities-cards' },
     router.pathname,
@@ -52,17 +45,11 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
   const videoTitle = cmsData?.videoTitle?.trim() || HERO_DEFAULTS.videoTitle
   const ctaLabel = cmsData?.ctaLabel?.trim() || 'Meet Vineet Nayar'
   const customButtons = Array.isArray(cmsData?.buttons) ? readButtons(cmsData?.buttons) : null
-  // The video comes only from the admin: shown when the checkbox is on and a valid ID/URL is set.
-  const youtubeId = parseYoutubeId(cmsData?.youtubeId)
-  const showVideo = Boolean(cmsData?.showVideo) && Boolean(youtubeId)
-
-  // Start the muted preview loop after mount, and skip it for people who prefer reduced motion.
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setLoopVideo(true)
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [])
+  // Show by default (featured video). Explicit admin "Show video" off only hides when an ID was set.
+  const configuredId = parseYoutubeId(cmsData?.youtubeId)
+  const youtubeId = configuredId || parseYoutubeId(HERO_DEFAULTS.youtubeId)
+  const showVideo =
+    cmsData?.showVideo === false && Boolean(configuredId) ? false : Boolean(youtubeId)
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -72,6 +59,7 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
   }, [])
 
   return (
+    <>
     <section className={`hero${entered ? ' hero-enter' : ''}`} data-hero>
       <div className="hero-content">
         <div className="hero-main">
@@ -124,35 +112,9 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
           )}
         </div>
 
-        {showVideo ? (
-          <div className="hero-video-wrap">
-            <div
-              className="hero-video-trigger reveal reveal-from-bottom"
-              style={revealDelay(90)}
-            >
-              <img
-                src={`https://img.youtube.com/vi/${youtubeId}/maxresdefault.jpg`}
-                alt=""
-                className="hero-video-thumb"
-                loading="lazy"
-                onError={(event) => {
-                  const img = event.currentTarget
-                  const fallback = `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`
-                  if (img.src !== fallback) img.src = fallback
-                }}
-              />
-              {loopVideo ? <HeroLoopVideo youtubeId={youtubeId} seconds={HERO_LOOP_SECONDS} /> : null}
-              <span className="hero-video-label">{videoLabel}</span>
-              <button
-                type="button"
-                className="hero-video-hit"
-                onClick={() => openYoutubeVideo(youtubeId, videoTitle)}
-                aria-label={`Play ${videoTitle}`}
-              />
-            </div>
-          </div>
-        ) : null}
       </div>
     </section>
+    {showVideo ? <HeroVideoSection youtubeId={youtubeId} label={videoLabel} title={videoTitle} /> : null}
+    </>
   )
 }

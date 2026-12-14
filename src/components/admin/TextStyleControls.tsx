@@ -35,6 +35,8 @@ export function TextStyleControls({ data, onChange }: TextStyleControlsProps) {
     if (!nextStyle.bold) delete nextStyle.bold
     if (!nextStyle.italic) delete nextStyle.italic
     if (!nextStyle.underline) delete nextStyle.underline
+    if (!nextStyle.color) delete nextStyle.color
+    if (!nextStyle.align) delete nextStyle.align
 
     const nextStyles = { ...styles }
     if (Object.keys(nextStyle).length) nextStyles[path] = nextStyle

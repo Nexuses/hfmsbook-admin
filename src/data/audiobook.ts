@@ -11,7 +11,7 @@ export const AUDIOBOOK_META = {
     '30 Sparks to Reimagine Winning in the Age of AI. Listen to the audiobook, narrated by Vineet Nayar.',
 }
 
-export type PlatformIconKey = 'spotify' | 'audible' | 'abn' | 'kobo' | 'generic'
+export type PlatformIconKey = 'spotify' | 'audible' | 'abn' | 'kobo' | 'googleplay' | 'chirp' | 'generic'
 
 export type AudiobookPlatform = {
   name: string
@@ -38,6 +38,8 @@ export type AudiobookData = {
     listenLabel: string
     coverImage: string
     coverAlt: string
+    /** Show the free-preview player under the cover (its content comes from the preview block). */
+    showPlayer: boolean
   }
   platforms: AudiobookPlatform[]
   preview: {
@@ -139,7 +141,30 @@ export const AUDIOBOOK_PLATFORMS: AudiobookPlatform[] = [
     icon: 'kobo',
     url: 'https://www.kobo.com/sg/en/audiobook/humans-first-machines-second-1',
   },
+  {
+    name: 'Google Play Books',
+    icon: 'googleplay',
+    url: 'https://play.google.com/store/audiobooks/details/Humans_First_Machines_Second?id=AQAAAEAGESVRMM&hl=en_SG',
+  },
+  {
+    name: 'Chirp',
+    icon: 'chirp',
+    url: 'https://www.chirpbooks.com/audiobooks/humans-first-machines-second-by-vineet-nayar',
+  },
 ]
+
+/** The four buttons every page was saved with before Google Play Books and Chirp were added. */
+const ORIGINAL_PLATFORM_ICONS = ['spotify', 'audible', 'abn', 'kobo']
+
+/** Pages saved with the untouched original four buttons also get the two new ones. */
+function withNewPlatforms(platforms: AudiobookPlatform[] | undefined): AudiobookPlatform[] | undefined {
+  if (!Array.isArray(platforms)) return platforms
+  const icons = platforms.map((p) => p.icon)
+  const untouchedOriginal =
+    icons.length === ORIGINAL_PLATFORM_ICONS.length && ORIGINAL_PLATFORM_ICONS.every((icon, i) => icons[i] === icon)
+  if (!untouchedOriginal) return platforms
+  return [...platforms, ...structuredClone(AUDIOBOOK_PLATFORMS.slice(ORIGINAL_PLATFORM_ICONS.length))]
+}
 
 export const AUDIOBOOK_ROLES = [
   'Professional',
@@ -164,6 +189,7 @@ export function buildDefaultAudiobookData(): AudiobookData {
       listenLabel: 'Listen on',
       coverImage: '/assets/audiobook/cover.jpg',
       coverAlt: 'Humans First, Machines Second audiobook cover',
+      showPlayer: true,
     },
     platforms: structuredClone(AUDIOBOOK_PLATFORMS),
     preview: {
@@ -276,7 +302,7 @@ export function buildDefaultAudiobookData(): AudiobookData {
     },
     join: {
       eyebrow: 'The community',
-      headingBefore: 'Join the\nHumans',
+      headingBefore: 'Join the Humans',
       headingHighlight: 'First community',
       lead: 'Vineet’s best ideas, delivered to you on WhatsApp and email. No need to go looking.',
       perks: [
@@ -378,6 +404,10 @@ export function resolveAudiobookSection<T extends AudiobookBlockType>(
 ): SectionDataMap[T] {
   const defaults = buildDefaultAudiobookSectionData(type)
   const merged = mergeDeep(defaults, cmsData || undefined) as SectionDataMap[T]
+  if (type === 'audiobookHero' || type === 'audiobookPreview' || type === 'audiobookCta') {
+    const withPlatforms = merged as { platforms?: AudiobookPlatform[] }
+    withPlatforms.platforms = withNewPlatforms(withPlatforms.platforms)
+  }
   if (type === 'audiobookHero') {
     const hero = merged as AudiobookHeroData
     // Pages saved before the badge was renamed still carry the old default text.
@@ -420,7 +450,7 @@ export function resolveAudiobookSection<T extends AudiobookBlockType>(
     const legacy = join.headingBefore === 'Join the Humans First' && join.headingHighlight === 'community'
     const previous = join.headingBefore === 'Join the' && join.headingHighlight === 'Humans First community'
     if (legacy || previous) {
-      join.headingBefore = 'Join the\nHumans'
+      join.headingBefore = 'Join the Humans'
       join.headingHighlight = 'First community'
     }
   }

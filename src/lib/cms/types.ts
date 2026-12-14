@@ -15,6 +15,8 @@ export type CmsBlockType =
   | 'hero'
   | 'bookAnimation'
   | 'cities'
+  | 'litFestsA'
+  | 'litFestsB'
   | 'cityEvents'
   | 'authorHero'
   | 'mosaic'

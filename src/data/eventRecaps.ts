@@ -8,6 +8,15 @@ export interface EventMediaCoverage {
   excerpt: string
 }
 
+/** A centred "featured by" block: title, short paragraph, link button and an embedded video. */
+export interface EventFeature {
+  title: string
+  body: string
+  ctaLabel: string
+  ctaUrl: string
+  youtubeId?: string
+}
+
 export interface EventRecap {
   slug: string
   city: string
@@ -21,6 +30,8 @@ export interface EventRecap {
   theme?: string
   gallery: string[]
   mediaCoverage?: EventMediaCoverage[]
+  /** Shown just above Event Glimpses. */
+  feature?: EventFeature
 }
 
 export const EVENT_RECAP_HEADING = {
@@ -174,6 +185,13 @@ export const EVENT_RECAPS: EventRecap[] = [
     dateDisplay: '21 Oct 2026',
     venue: 'UNLEASH World, Thales HQ and HEC Paris',
     theme: 'Three Sessions in One Day',
+    feature: {
+      title: 'Featured By HEC Paris',
+      body: 'As companies race to become AI-first, Vineet Nayar argues the real shift is becoming human-first, and that the bigger risk is people losing confidence in their own value.',
+      ctaLabel: 'Read by HEC Paris',
+      ctaUrl: 'https://www.hec.edu/en/dare/strategy-leadership/human-first-company-age-ai',
+      youtubeId: 'YAq9Bh1Z9CM',
+    },
     gallery: [
       'https://assets.nexuses.xyz/1_1793618403177_6vvm.jpeg',
       'https://assets.nexuses.xyz/2_1793618403177_yeyp.jpeg',

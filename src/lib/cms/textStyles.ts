@@ -11,7 +11,12 @@ export type TextStyle = {
   bold?: boolean
   italic?: boolean
   underline?: boolean
+  /** Hex colour like #ff0000 (validated). */
+  color?: string
+  align?: 'left' | 'center' | 'right'
 }
+
+export const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
 
 export type TextStyles = Record<string, TextStyle>
 
@@ -57,6 +62,8 @@ const NON_TEXT_KEYS = new Set([
   'mimeType',
   'textStyles',
   'textSizes',
+  'sectionStyle',
+  'elementStyles',
 ])
 
 function isVisibleText(value: string) {
@@ -121,6 +128,8 @@ export function readTextStyles(data: Record<string, unknown> | undefined): TextS
     if (v.bold === true) style.bold = true
     if (v.italic === true) style.italic = true
     if (v.underline === true) style.underline = true
+    if (typeof v.color === 'string' && HEX_COLOR.test(v.color)) style.color = v.color
+    if (v.align === 'left' || v.align === 'center' || v.align === 'right') style.align = v.align
     if (Object.keys(style).length) styles[path] = style
   }
   return styles
@@ -132,6 +141,8 @@ export function styleToCss(style: TextStyle): Record<string, string> {
   if (style.bold) css['font-weight'] = '800'
   if (style.italic) css['font-style'] = 'italic'
   if (style.underline) css['text-decoration'] = 'underline'
+  if (style.color) css.color = style.color
+  if (style.align) css['text-align'] = style.align
   return css
 }
 
@@ -147,9 +158,67 @@ export function resolveTextStyles(data: Record<string, unknown> | undefined): Re
       resolved.push({ value, css: styleToCss(style) })
     }
   }
+  // Texts typed with line breaks (Enter in the visual editor) keep those breaks on the page.
+  for (const entry of collectTextEntries(data)) {
+    if (/[\r\n]/.test(entry.value)) resolved.push({ value: entry.value, css: { 'white-space': 'pre-line' } })
+  }
   return resolved
 }
 
 export function normalizeText(value: string) {
   return value.replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * Elements inside `root` whose whole text is exactly `value` (innermost only). Shared by the
+ * text-style scope and the visual editor so both map data text to rendered DOM the same way.
+ */
+export function findTextElements(root: HTMLElement, value: string): HTMLElement[] {
+  const key = normalizeText(value)
+  if (!key) return []
+  const found: HTMLElement[] = []
+  root
+    .querySelectorAll<HTMLElement>(
+      'h1,h2,h3,h4,h5,h6,p,span,b,strong,em,i,a,button,li,label,small,blockquote,figcaption,div,td,th,dt,dd',
+    )
+    .forEach((el) => {
+      if (normalizeText(el.textContent || '') !== key) return
+      for (const child of Array.from(el.children)) {
+        if (normalizeText(child.textContent || '') === key) return
+      }
+      found.push(el)
+    })
+  return found
+}
+
+export function setByPath(data: Record<string, unknown>, path: string, value: unknown) {
+  const parts = path.split('.')
+  const clone = structuredClone(data)
+  let node: Record<string, unknown> = clone
+  for (let i = 0; i < parts.length - 1; i++) {
+    const next = node[parts[i]]
+    if (next === null || typeof next !== 'object') return clone
+    node = next as Record<string, unknown>
+  }
+  node[parts[parts.length - 1]] = value
+  return clone
+}
+
+/** Every string leaf (including URLs) with its path, for mapping images and links. */
+export function collectStringLeaves(data: unknown): { path: string; value: string }[] {
+  const out: { path: string; value: string }[] = []
+  function walk(node: unknown, path: string[]) {
+    if (typeof node === 'string') {
+      if (node) out.push({ path: path.join('.'), value: node })
+    } else if (Array.isArray(node)) {
+      node.forEach((item, i) => walk(item, [...path, String(i)]))
+    } else if (node && typeof node === 'object') {
+      for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
+        if (k === 'textStyles' || k === 'textSizes' || k === 'sectionStyle' || k === 'elementStyles') continue
+        walk(v, [...path, k])
+      }
+    }
+  }
+  walk(data, [])
+  return out
 }

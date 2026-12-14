@@ -38,6 +38,17 @@ html {
   overflow-x: clip;
 }
 
+/* JS smooth scroll owns wheel inertia; keep native scroll-behavior off to avoid double easing. */
+html.is-smooth-scroll {
+  scroll-behavior: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   margin: 0;
   overflow-x: hidden;
@@ -2873,4 +2884,148 @@ main > .promise {
   outline: 3px solid var(--ink);
   outline-offset: -3px;
   border-radius: inherit;
+}
+
+/* ---- Scroll-expanding video below the hero ---- */
+.hvx {
+  position: relative;
+  /* Above the book section's fixed stage (z-index 5), whose approach dot, line and circle are placed
+     in JS and can trail the natively scrolled video by a frame: they slide under the video, never over.
+     Still below the site header (z-index 900). */
+  z-index: 6;
+  height: 280svh;
+  background: transparent;
+}
+.hvx-stage {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: transparent;
+  contain: layout paint;
+}
+/* Entire 16:9 frame stays visible (contain). Size is set in JS; transform only scales. */
+.hvx-media {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100%, calc(100svh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  transform: translate3d(-50%, -50%, 0) scale(0.58);
+  transform-origin: center;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #000;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28);
+  will-change: transform, width, height, border-radius;
+  backface-visibility: hidden;
+}
+.hvx-thumb,
+.hvx-player {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hvx-thumb {
+  object-fit: contain;
+  background: #000;
+  transition: opacity 400ms ease;
+}
+.hvx-media.is-playing .hvx-thumb {
+  opacity: 0;
+}
+.hvx-player {
+  pointer-events: none;
+  background: #000;
+}
+.hvx-player {
+  overflow: hidden;
+}
+/* The iframe is taller than the 16:9 shell, so YouTube letterboxes the video to exactly the shell's
+   height. YouTube's overlays (title, channel avatar, share/watch-later, logo) sit at the iframe's
+   top and bottom edges, which fall outside the shell and are clipped. */
+.hvx-player iframe {
+  position: absolute;
+  left: 0;
+  top: -25%;
+  width: 100% !important;
+  height: 150% !important;
+  border: 0;
+}
+.hvx-label {
+  position: absolute;
+  left: calc(var(--hvx-x, 20px) + 20px);
+  bottom: calc(var(--hvx-y, 20px) + 20px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: none;
+  transition: opacity 250ms ease;
+}
+.hvx-label.is-hidden {
+  opacity: 0;
+}
+.hvx-sound {
+  position: absolute;
+  right: calc(var(--hvx-x, 20px) + 20px);
+  bottom: calc(var(--hvx-y, 20px) + 20px);
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(17, 17, 17, 0.78);
+  color: #fff;
+  font: 700 14px/1 var(--font, system-ui, sans-serif);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 300ms ease, transform 300ms ease, visibility 300ms, background 200ms;
+}
+.hvx-sound.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.hvx-sound:hover {
+  background: #111;
+}
+.hvx-sound:focus-visible {
+  outline: 3px solid #f5ea30;
+  outline-offset: 2px;
+}
+.hvx-hit {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.hvx.is-static {
+  height: auto;
+  padding: clamp(24px, 4vw, 56px) 0;
+}
+.hvx.is-static .hvx-stage {
+  position: relative;
+  height: auto;
+  contain: none;
+}
+.hvx.is-static .hvx-media {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: min(1100px, 92%);
+  margin: 0 auto;
+  transform: none;
+  border-radius: 24px;
 }

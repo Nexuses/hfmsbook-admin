@@ -1,18 +1,31 @@
 import type { AudiobookHeroData } from '@/data/audiobook'
+import { useAudiobookPlayer } from './AudiobookPlayerContext'
 import { PlatformLinks } from './PlatformLinks'
+import { PreviewPlayer } from './PreviewPlayer'
 
 export function AudiobookHero({ data }: { data: AudiobookHeroData }) {
+  const { heroPlayer } = useAudiobookPlayer()
   return (
     <section className="ab-hero" id="audiobook-hero">
       <div className="ab-wrap">
         <div className="ab-hero-in">
-          {data.coverImage ? (
-            <div className="ab-book">
-              <div className="ab-book-3d">
-                <img className="ab-book-front" src={data.coverImage} alt={data.coverAlt} />
-                <span className="ab-book-pages" aria-hidden="true" />
-              </div>
-              <span className="ab-book-shadow" aria-hidden="true" />
+          {data.coverImage || heroPlayer ? (
+            <div className="ab-hero-left">
+              {heroPlayer ? (
+                <PreviewPlayer
+                  data={heroPlayer}
+                  embedded
+                  album={{ image: data.coverImage || heroPlayer.coverImage, alt: data.coverAlt }}
+                />
+              ) : data.coverImage ? (
+                <div className="ab-book">
+                  <div className="ab-book-3d">
+                    <img className="ab-book-front" src={data.coverImage} alt={data.coverAlt} />
+                    <span className="ab-book-pages" aria-hidden="true" />
+                  </div>
+                  <span className="ab-book-shadow" aria-hidden="true" />
+                </div>
+              ) : null}
             </div>
           ) : null}
           <div className="ab-hero-copy">
@@ -27,7 +40,7 @@ export function AudiobookHero({ data }: { data: AudiobookHeroData }) {
               {data.byPrefix} <b>{data.author}</b> &nbsp;&middot;&nbsp; {data.narrator}
             </p>
             <div className="ab-lab">{data.listenLabel}</div>
-            <PlatformLinks platforms={data.platforms} />
+            <PlatformLinks platforms={data.platforms} firstRow={3} />
           </div>
         </div>
       </div>

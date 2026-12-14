@@ -1,5 +1,6 @@
 import { randomBytes } from 'crypto'
 import { buildDefaultAudiobookSectionData } from '@/data/audiobook'
+import { buildDefaultLitFestsData } from '@/data/litFests'
 import { buildDefaultBookAnimationData } from './bookDefaults'
 import {
   buildDefaultAuthorHeroData,
@@ -24,6 +25,18 @@ export const BLOCK_CATALOG: BlockCatalogItem[] = [
     defaultData: buildDefaultBookAnimationData(),
   },
   { type: 'cities', label: 'Cities cards', description: 'City tour cards with reorderable sequence' },
+  {
+    type: 'litFestsA',
+    label: 'Literature festivals (stacked cards)',
+    description: 'Literature festival sessions as stacking scroll cards',
+    defaultData: buildDefaultLitFestsData(),
+  },
+  {
+    type: 'litFestsB',
+    label: 'Literature festivals (ticket rows)',
+    description: 'Literature festival sessions as ticket-style rows',
+    defaultData: buildDefaultLitFestsData(),
+  },
   {
     type: 'cityEvents',
     label: 'City events',
@@ -221,6 +234,8 @@ export const PAGE_TEMPLATES: Record<CmsPageTemplate, PageTemplateDefinition> = {
       'hero',
       'bookAnimation',
       'cities',
+      'litFestsA',
+      'litFestsB',
       'cityEvents',
       'authorHero',
       'mosaic',

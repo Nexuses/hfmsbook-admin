@@ -5,6 +5,7 @@ import {
   type AudiobookBlockType,
 } from '@/data/audiobook'
 import { AskVineet } from './AskVineet'
+import { useAudiobookPlayer } from './AudiobookPlayerContext'
 import { AudiobookCta } from './AudiobookCta'
 import { AudiobookHero } from './AudiobookHero'
 import { AuthorNote } from './AuthorNote'
@@ -26,6 +27,18 @@ export function AudiobookHeroBlock({ cmsData }: SectionProps) {
 }
 
 export function AudiobookPreviewBlock({ cmsData }: SectionProps) {
+  const { heroPlayer, editing } = useAudiobookPlayer()
+  // The player is shown under the cover in the hero; this block only supplies its content.
+  if (heroPlayer) {
+    return editing ? (
+      <div className="ab-root">
+        <p className="ab-embedded-note">
+          The free preview player is shown under the cover in the hero section. Edit its audio and titles here.
+          Untick “Show the player under the cover” in the hero settings to show it here instead.
+        </p>
+      </div>
+    ) : null
+  }
   return (
     <div className="ab-root">
       <PreviewPlayer data={resolveAudiobookSection('audiobookPreview', cmsData)} />

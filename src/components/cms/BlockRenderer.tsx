@@ -2,15 +2,20 @@ import { AuthorHero, type AuthorHeroCmsData } from '@/components/sections/Author
 import { BookAnimation } from '@/components/sections/BookAnimation'
 import { Cities } from '@/components/sections/Cities'
 import { CityEvents, type CityEventsCmsData } from '@/components/sections/CityEvents'
+import { LitFestsA, LitFestsB } from '@/components/sections/LitFests'
+import type { LitFestsCmsData } from '@/data/litFests'
 import { Hero, type HeroCmsData } from '@/components/sections/Hero'
 import { richBodyToHtml } from '@/lib/cms/sanitizeHtml'
 import { AudiobookLegacyBlock, renderAudiobookBlock } from '@/components/sections/audiobook/blocks'
+import { AudiobookPlayerProvider } from '@/components/sections/audiobook/AudiobookPlayerContext'
 import { AUDIOBOOK_BLOCK_TYPES, type AudiobookBlockType } from '@/data/audiobook'
 import { CmsButtons } from '@/components/cms/CmsButtons'
 import { readButtons } from '@/lib/cms/buttons'
 import { TextStyleScope } from '@/components/cms/TextStyleScope'
+import { elementStylesCss, readElementStyles, safeBlockId } from '@/lib/cms/elementStyles'
+import { sectionStyleProps } from '@/lib/cms/sectionStyle'
 import { textSizeWrapperProps } from '@/lib/cms/textSizes'
-import { readTextStyles } from '@/lib/cms/textStyles'
+import { resolveTextStyles } from '@/lib/cms/textStyles'
 import { Manifesto, type ManifestoCmsData } from '@/components/sections/Manifesto'
 import { Mosaic, type MosaicCmsData } from '@/components/sections/Mosaic'
 import { Promise, type PromiseCmsData } from '@/components/sections/Promise'
@@ -371,6 +376,10 @@ function renderBlockContent(block: CmsBlock) {
       return <BookAnimation cmsData={block.data as BookAnimationCmsData} />
     case 'cities':
       return <Cities cmsData={block.data as CitiesData} />
+    case 'litFestsA':
+      return <LitFestsA cmsData={block.data as LitFestsCmsData} />
+    case 'litFestsB':
+      return <LitFestsB cmsData={block.data as LitFestsCmsData} />
     case 'cityEvents':
       return <CityEvents cmsData={block.data as CityEventsCmsData} />
     case 'authorHero':
@@ -427,13 +436,13 @@ function renderBlockContent(block: CmsBlock) {
   }
 }
 
-export function BlockRenderer({ block }: { block: CmsBlock }) {
+export function BlockRenderer({ block, editing = false }: { block: CmsBlock; editing?: boolean }) {
   if (!block.enabled) return null
 
   const baseContent = renderBlockContent(block)
   const extraButtons = readButtons(block.data?.extraButtons)
   // Buttons added from Admin (Extra buttons panel) appear under any section.
-  const content =
+  const withButtons =
     baseContent && extraButtons.length ? (
       <>
         {baseContent}
@@ -442,23 +451,50 @@ export function BlockRenderer({ block }: { block: CmsBlock }) {
     ) : (
       baseContent
     )
+  // Element styles (Figma-style box edits) are scoped to this wrapper, which adds no layout box.
+  // Public pages only get the wrapper when the block has box edits; the visual editor always does.
+  const elementStyles = readElementStyles(block.data)
+  const hasElementStyles = Object.keys(elementStyles).length > 0
+  const content =
+    withButtons && (hasElementStyles || editing) ? (
+      <div data-eb={safeBlockId(block.id)} style={{ display: 'contents' }}>
+        {withButtons}
+        {hasElementStyles ? (
+          <style
+            dangerouslySetInnerHTML={{ __html: elementStylesCss(block.id, elementStyles, editing) }}
+          />
+        ) : null}
+      </div>
+    ) : (
+      withButtons
+    )
   const wrapper = textSizeWrapperProps(block.data)
-  const hasTextStyles = Object.keys(readTextStyles(block.data)).length > 0
+  const hasTextStyles = resolveTextStyles(block.data).length > 0
   // Blocks without any text styling render exactly as before (no wrapper element).
-  if ((!wrapper && !hasTextStyles) || !content) return content
+  const inner =
+    (!wrapper && !hasTextStyles) || !content ? (
+      content
+    ) : (
+      <TextStyleScope data={block.data} levelStyle={wrapper?.style} levelAttrs={wrapper?.attrs}>
+        {content}
+      </TextStyleScope>
+    )
+  // Design settings from the visual editor (background, spacing, alignment...).
+  const design = sectionStyleProps(block.data)
+  if (!design || !inner) return inner
   return (
-    <TextStyleScope data={block.data} levelStyle={wrapper?.style} levelAttrs={wrapper?.attrs}>
-      {content}
-    </TextStyleScope>
+    <div id={design.id} className={design.className} style={design.style}>
+      {inner}
+    </div>
   )
 }
 
 export function CmsPageRenderer({ layout }: { layout: CmsBlock[] }) {
   return (
-    <>
+    <AudiobookPlayerProvider layout={layout}>
       {layout.map((block) => (
         <BlockRenderer key={block.id} block={block} />
       ))}
-    </>
+    </AudiobookPlayerProvider>
   )
 }
