@@ -333,16 +333,16 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
     <>
       {data.eyebrow ? <span className="ab-eyebrow ab-note-eyebrow">{data.eyebrow}</span> : null}
       <h2 className="ab-note-heading">
-        {data.headingBefore}
-        {data.headingHighlight ? <span className="hand-highlight">{data.headingHighlight}</span> : null}
-      </h2>
+              {data.headingBefore}
+              {data.headingHighlight ? <span className="hand-highlight">{data.headingHighlight}</span> : null}
+            </h2>
       {data.paragraphs.map((paragraph: AudiobookNoteParagraph, index) => (
-        <p key={index} className={paragraph.big ? 'ab-big' : undefined}>
+              <p key={index} className={paragraph.big ? 'ab-big' : undefined}>
           {paragraph.highlight
             ? sliceMarked(paragraph.text, paragraph.highlight, paragraph.text.length)
             : paragraph.text}
-        </p>
-      ))}
+              </p>
+            ))}
       {(data.photoName || data.photoCaption) && (
         <div className="ab-note-by">
           {data.photoName ? <b>{data.photoName}</b> : null}
