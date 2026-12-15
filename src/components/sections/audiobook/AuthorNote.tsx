@@ -10,8 +10,6 @@ import {
 import type { AudiobookData, AudiobookNoteParagraph } from '@/data/audiobook'
 
 type TypeBlock =
-  | { kind: 'eyebrow'; text: string }
-  | { kind: 'heading'; text: string; highlight: string }
   | { kind: 'p'; text: string; highlight?: string; big?: boolean }
   | { kind: 'byline'; name: string; caption: string }
 
@@ -40,17 +38,9 @@ function sliceMarked(text: string, highlight: string | undefined, visible: numbe
   )
 }
 
-function buildBlocks(data: AudiobookData['note']): TypeBlock[] {
+/** Only body copy is typed — badge + title stay fixed and slide in separately. */
+function buildTypeBlocks(data: AudiobookData['note']): TypeBlock[] {
   const blocks: TypeBlock[] = []
-  if (data.eyebrow.trim()) blocks.push({ kind: 'eyebrow', text: data.eyebrow.trim() })
-  const heading = `${data.headingBefore}${data.headingHighlight || ''}`.trim()
-  if (heading) {
-    blocks.push({
-      kind: 'heading',
-      text: heading,
-      highlight: data.headingHighlight?.trim() || '',
-    })
-  }
   for (const paragraph of data.paragraphs) {
     const text = paragraph.text.trim()
     if (!text) continue
@@ -82,7 +72,7 @@ function readHeaderPx() {
   return Number.isFinite(n) ? n : 76
 }
 
-/** Author note: fixed video left, scroll-scrubbed typewriter copy on the right. */
+/** Author note: fixed video left, badge/title slide up, body scroll-types with fade-in. */
 export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
   const trackRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -93,20 +83,27 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
   const displayProgressRef = useRef(0)
   const modeRef = useRef<PinMode>('before')
   const rafSmoothRef = useRef(0)
+  const shiftYRef = useRef(0)
+  const videoRef = useRef<HTMLVideoElement>(null)
   const [progress, setProgress] = useState(0)
   const [mode, setMode] = useState<PinMode>('before')
   const [reduced, setReduced] = useState(false)
   const [muted, setMuted] = useState(true)
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const shiftYRef = useRef(0)
 
-  const blocks = useMemo(() => buildBlocks(data), [data])
+  const typeBlocks = useMemo(() => buildTypeBlocks(data), [data])
   const totalChars = useMemo(
-    () => Math.max(1, blocks.reduce((sum, block) => sum + blockLength(block) + 2, 0)),
-    [blocks],
+    () => Math.max(1, typeBlocks.reduce((sum, block) => sum + blockLength(block) + 2, 0)),
+    [typeBlocks],
   )
   const done = progress >= 0.999
   const visibleChars = reduced ? totalChars : Math.min(totalChars, Math.floor(progress * totalChars))
+
+  // Badge + title: slide up once the section pins (always fully visible, never typed).
+  const headIn = reduced || mode !== 'before' || progress > 0.002
+
+  // Body typing starts at 10% opacity, reaches 100% after the first stretch of letters.
+  const typedRatio = visibleChars / totalChars
+  const bodyOpacity = reduced ? 1 : 0.1 + 0.9 * clamp(typedRatio / 0.14)
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -142,7 +139,6 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
       const target = targetProgressRef.current
       const current = displayProgressRef.current
       const delta = target - current
-      // Ease toward scroll position so letters arrive/erase smoothly, not in jumps.
       if (Math.abs(delta) < 0.0004) {
         applyDisplay(target)
         return
@@ -182,7 +178,6 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
       }
 
       targetProgressRef.current = nextProgress
-      // Snap at the ends so the first/last letters aren’t stuck mid-lerp.
       if (nextProgress <= 0.001 || nextProgress >= 0.999) {
         applyDisplay(nextProgress)
       } else {
@@ -194,7 +189,6 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
       if (!raf) raf = requestAnimationFrame(read)
     }
 
-    // Defer first read so setState is not synchronous in the effect body.
     raf = requestAnimationFrame(read)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
@@ -206,7 +200,6 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
     }
   }, [reduced, totalChars])
 
-  // Keep page scroll working over the pinned stage (no nested scroll traps).
   useEffect(() => {
     const stage = stageRef.current
     if (!stage || reduced) return
@@ -222,8 +215,6 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
     return () => stage.removeEventListener('wheel', onWheel)
   }, [reduced])
 
-  // Follow the caret while typing; when finished, keep the LAST content in view.
-  // Apply transform on the DOM node (no React setState) to satisfy set-state-in-effect.
   useLayoutEffect(() => {
     const inner = typeInnerRef.current
     if (!inner) return
@@ -258,7 +249,6 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
   }, [visibleChars, reduced, progress, totalChars, done])
 
   const trackStyle = {
-    // Longer runway → fewer letters per scroll tick → smoother type/erase.
     ['--ab-note-track' as string]: `${Math.round(Math.max(420, Math.min(820, 280 + totalChars * 0.5)))}vh`,
   }
 
@@ -266,8 +256,8 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
   const rendered: ReactNode[] = []
   let cursorPlaced = false
 
-  for (let i = 0; i < blocks.length; i++) {
-    const block = blocks[i]
+  for (let i = 0; i < typeBlocks.length; i++) {
+    const block = typeBlocks[i]
     const len = blockLength(block)
     const take = Math.max(0, Math.min(len, remaining))
     remaining -= take
@@ -280,26 +270,6 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
     const caret = showCursor ? (
       <span ref={caretRef} className="ab-note-caret" aria-hidden="true" />
     ) : null
-
-    if (block.kind === 'eyebrow') {
-      rendered.push(
-        <span key={`e-${i}`} className="ab-eyebrow ab-note-eyebrow">
-          {block.text.slice(0, take)}
-          {caret}
-        </span>,
-      )
-      continue
-    }
-
-    if (block.kind === 'heading') {
-      rendered.push(
-        <h2 key={`h-${i}`} className="ab-note-heading">
-          {sliceMarked(block.text, block.highlight || undefined, take)}
-          {caret}
-        </h2>,
-      )
-      continue
-    }
 
     if (block.kind === 'p') {
       rendered.push(
@@ -322,27 +292,26 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
     )
   }
 
-  // Keep a caret after the last character while typing; when complete, park it at the end
-  // so layout shift still anchors to the closing lines.
   if (!reduced && !cursorPlaced && visibleChars > 0) {
     rendered.push(<span key="caret" ref={caretRef} className="ab-note-caret" aria-hidden="true" />)
   }
 
-  const videoUrl = data.videoUrl?.trim() || ''
-  const fullCopy = (
+  const heading = (
+    <h2 className="ab-note-heading">
+      {data.headingBefore}
+      {data.headingHighlight ? <span className="hand-highlight">{data.headingHighlight}</span> : null}
+    </h2>
+  )
+
+  const bodyFull = (
     <>
-      {data.eyebrow ? <span className="ab-eyebrow ab-note-eyebrow">{data.eyebrow}</span> : null}
-      <h2 className="ab-note-heading">
-              {data.headingBefore}
-              {data.headingHighlight ? <span className="hand-highlight">{data.headingHighlight}</span> : null}
-            </h2>
       {data.paragraphs.map((paragraph: AudiobookNoteParagraph, index) => (
-              <p key={index} className={paragraph.big ? 'ab-big' : undefined}>
+        <p key={index} className={paragraph.big ? 'ab-big' : undefined}>
           {paragraph.highlight
             ? sliceMarked(paragraph.text, paragraph.highlight, paragraph.text.length)
             : paragraph.text}
-              </p>
-            ))}
+        </p>
+      ))}
       {(data.photoName || data.photoCaption) && (
         <div className="ab-note-by">
           {data.photoName ? <b>{data.photoName}</b> : null}
@@ -351,6 +320,8 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
       )}
     </>
   )
+
+  const videoUrl = data.videoUrl?.trim() || ''
 
   return (
     <section className="ab-note" id="note" aria-label={data.eyebrow || 'A note from the author'}>
@@ -405,9 +376,20 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
             </div>
 
             <div className="ab-note-copy" aria-live="polite">
+              <div
+                className={`ab-note-head${headIn ? ' is-in' : ''}${reduced ? ' is-reduced' : ''}`}
+              >
+                {data.eyebrow ? <span className="ab-eyebrow ab-note-eyebrow">{data.eyebrow}</span> : null}
+                {heading}
+              </div>
+
               <div ref={typeWrapRef} className={`ab-note-type${reduced ? ' is-reduced' : ''}`}>
-                <div ref={typeInnerRef} className="ab-note-type-inner">
-                  {reduced ? fullCopy : rendered}
+                <div
+                  ref={typeInnerRef}
+                  className="ab-note-type-inner"
+                  style={reduced ? undefined : { opacity: bodyOpacity }}
+                >
+                  {reduced ? bodyFull : rendered}
                 </div>
               </div>
             </div>
