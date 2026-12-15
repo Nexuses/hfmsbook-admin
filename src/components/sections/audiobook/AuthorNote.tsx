@@ -101,10 +101,6 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
   // Badge + title: slide up once the section pins (always fully visible, never typed).
   const headIn = reduced || mode !== 'before' || progress > 0.002
 
-  // Body typing starts at 10% opacity, reaches 100% after the first stretch of letters.
-  const typedRatio = visibleChars / totalChars
-  const bodyOpacity = reduced ? 1 : 0.1 + 0.9 * clamp(typedRatio / 0.14)
-
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
     const sync = () => setReduced(query.matches)
@@ -215,8 +211,10 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
     return () => stage.removeEventListener('wheel', onWheel)
   }, [reduced])
 
+  // Keep the blinking caret in view while typing OR erasing (like a backspace caret).
   useLayoutEffect(() => {
     const inner = typeInnerRef.current
+    const wrap = typeWrapRef.current
     if (!inner) return
 
     if (reduced) {
@@ -224,8 +222,6 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
       inner.style.transform = ''
       return
     }
-
-    const wrap = typeWrapRef.current
     if (!wrap) return
 
     const view = Math.max(1, wrap.clientHeight)
@@ -233,47 +229,82 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
     let target = 0
 
     if (caret) {
-      const caretBottom = caret.offsetTop + caret.offsetHeight
-      target = Math.max(0, caretBottom - view + 56)
+      // Measure in screen space, then convert back through the current shift so
+      // scroll-up erase moves the caret up with the text (not stuck at the bottom).
+      const wrapRect = wrap.getBoundingClientRect()
+      const caretRect = caret.getBoundingClientRect()
+      const caretBottom = caretRect.bottom - wrapRect.top + shiftYRef.current
+      target = Math.max(0, caretBottom - view + 48)
     } else if (visibleChars >= totalChars || done) {
       target = Math.max(0, inner.scrollHeight - view + 24)
     } else if (visibleChars > 2) {
-      target = Math.max(0, inner.scrollHeight - view + 56)
+      target = Math.max(0, inner.scrollHeight - view + 48)
     }
 
     const maxShift = Math.max(0, inner.scrollHeight - view + 24)
     target = Math.min(target, maxShift)
-    if (Math.abs(shiftYRef.current - target) <= 0.5) return
     shiftYRef.current = target
-    inner.style.transform = `translateY(-${target}px)`
+    inner.style.transform = target > 0.5 ? `translateY(-${target}px)` : ''
   }, [visibleChars, reduced, progress, totalChars, done])
 
   const trackStyle = {
     ['--ab-note-track' as string]: `${Math.round(Math.max(420, Math.min(820, 280 + totalChars * 0.5)))}vh`,
   }
 
-  let remaining = visibleChars
+  // Precompute takes so the caret stays inline (never a lone flex row under the byline).
+  const takes: number[] = []
+  {
+    let remaining = visibleChars
+    for (let i = 0; i < typeBlocks.length; i++) {
+      const len = blockLength(typeBlocks[i])
+      const take = Math.max(0, Math.min(len, remaining))
+      takes.push(take)
+      remaining -= take
+      if (take >= len) remaining = Math.max(0, remaining - 2)
+    }
+  }
+
+  let caretBlock = -1
+  if (!reduced && visibleChars > 0) {
+    for (let i = 0; i < typeBlocks.length; i++) {
+      const len = blockLength(typeBlocks[i])
+      if (takes[i] > 0 && takes[i] < len) {
+        caretBlock = i
+        break
+      }
+    }
+    // Between blocks while erasing/typing: park caret at the end of the last visible block.
+    if (caretBlock < 0) {
+      for (let i = typeBlocks.length - 1; i >= 0; i--) {
+        if (takes[i] > 0) {
+          caretBlock = i
+          break
+        }
+      }
+    }
+  }
+
   const rendered: ReactNode[] = []
-  let cursorPlaced = false
 
   for (let i = 0; i < typeBlocks.length; i++) {
     const block = typeBlocks[i]
     const len = blockLength(block)
-    const take = Math.max(0, Math.min(len, remaining))
-    remaining -= take
-    const showCursor = !reduced && !cursorPlaced && take < len
-    if (showCursor) cursorPlaced = true
-    if (take >= len) remaining = Math.max(0, remaining - 2)
+    const take = takes[i]
+    if (take <= 0 && i !== caretBlock) continue
 
-    if (take <= 0 && !showCursor) continue
-
+    const showCursor = i === caretBlock
+    const blockOpacity = reduced ? 1 : 0.1 + 0.9 * clamp(take / Math.max(1, len))
     const caret = showCursor ? (
       <span ref={caretRef} className="ab-note-caret" aria-hidden="true" />
     ) : null
 
     if (block.kind === 'p') {
       rendered.push(
-        <p key={`p-${i}`} className={block.big ? 'ab-big' : undefined}>
+        <p
+          key={`p-${i}`}
+          className={block.big ? 'ab-big' : undefined}
+          style={{ opacity: blockOpacity }}
+        >
           {sliceMarked(block.text, block.highlight, take)}
           {caret}
         </p>,
@@ -283,17 +314,25 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
 
     const nameTake = Math.min(block.name.length, take)
     const captionTake = Math.max(0, take - block.name.length - (block.name ? 1 : 0))
+    // Caret must live inside the last text node — name/caption are display:block, so a
+    // sibling caret would drop onto the next line (e.g. under "Sampark F").
     rendered.push(
-      <div key={`b-${i}`} className="ab-note-by">
-        {block.name ? <b>{block.name.slice(0, nameTake)}</b> : null}
-        {captionTake > 0 ? <span>{block.caption.slice(0, captionTake)}</span> : null}
-        {caret}
+      <div key={`b-${i}`} className="ab-note-by" style={{ opacity: blockOpacity }}>
+        {nameTake > 0 ? (
+          <b>
+            {block.name.slice(0, nameTake)}
+            {showCursor && captionTake <= 0 ? caret : null}
+          </b>
+        ) : null}
+        {captionTake > 0 ? (
+          <span>
+            {block.caption.slice(0, captionTake)}
+            {showCursor ? caret : null}
+          </span>
+        ) : null}
+        {showCursor && nameTake <= 0 && captionTake <= 0 ? caret : null}
       </div>,
     )
-  }
-
-  if (!reduced && !cursorPlaced && visibleChars > 0) {
-    rendered.push(<span key="caret" ref={caretRef} className="ab-note-caret" aria-hidden="true" />)
   }
 
   const heading = (
@@ -384,11 +423,7 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
               </div>
 
               <div ref={typeWrapRef} className={`ab-note-type${reduced ? ' is-reduced' : ''}`}>
-                <div
-                  ref={typeInnerRef}
-                  className="ab-note-type-inner"
-                  style={reduced ? undefined : { opacity: bodyOpacity }}
-                >
+                <div ref={typeInnerRef} className="ab-note-type-inner">
                   {reduced ? bodyFull : rendered}
                 </div>
               </div>

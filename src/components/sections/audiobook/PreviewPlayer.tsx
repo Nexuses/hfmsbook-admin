@@ -30,7 +30,8 @@ function Shell({ embedded, data, children }: { embedded: boolean; data: Audioboo
 
 type AlbumArt = { image: string; alt: string }
 
-const RING_R = 46
+/* Ring sits on the outer edge of the play button (no gap between circles). */
+const RING_R = 44.5
 const RING_C = 2 * Math.PI * RING_R
 
 /** Free preview card. Also owns the floating listen bar, which shares the same player.
