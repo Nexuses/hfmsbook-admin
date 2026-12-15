@@ -108,7 +108,7 @@ const CONFIG: Record<AudiobookBlockType, SectionConfig> = {
       { label: 'Small label', path: 'eyebrow' },
       { label: 'Heading (before highlight)', path: 'headingBefore' },
       { label: 'Heading (highlighted)', path: 'headingHighlight' },
-      { label: 'Portrait photo', path: 'photo', media: 'image' },
+      { label: 'Video URL (left side)', path: 'videoUrl' },
       { label: 'Name', path: 'photoName' },
       { label: 'Caption under the name', path: 'photoCaption', multiline: true },
     ],

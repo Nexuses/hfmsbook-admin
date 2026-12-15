@@ -6,10 +6,19 @@ import { AdminChrome } from '@/components/admin/AdminChrome'
 import { requireAdminPage, type AdminSessionProps } from '@/lib/cms/adminGuard'
 import { listMedia, listPages, toPagePublic } from '@/lib/cms/collections'
 import type { CmsPagePublic } from '@/lib/cms/types'
+import {
+  formatSubmissionWhen,
+  formTypeLabel,
+  submissionSummary,
+  type FormSubmissionCounts,
+  type FormSubmissionRow,
+} from '@/lib/formSubmissions'
 
 type DashboardProps = AdminSessionProps & {
   pages: CmsPagePublic[]
   mediaCount: number
+  submissionCounts: FormSubmissionCounts
+  recentSubmissions: FormSubmissionRow[]
 }
 
 function publicHref(page: Pick<CmsPagePublic, 'slug' | 'template'>) {
@@ -18,7 +27,13 @@ function publicHref(page: Pick<CmsPagePublic, 'slug' | 'template'>) {
   return `/${page.slug}`
 }
 
-export default function AdminDashboardPage({ email, pages, mediaCount }: DashboardProps) {
+export default function AdminDashboardPage({
+  email,
+  pages,
+  mediaCount,
+  submissionCounts,
+  recentSubmissions,
+}: DashboardProps) {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const published = pages.filter((page) => page.status === 'published').length
@@ -93,6 +108,18 @@ export default function AdminDashboardPage({ email, pages, mediaCount }: Dashboa
             <span>Media files</span>
             <strong>{mediaCount}</strong>
           </article>
+          <article className="cms-stat-card">
+            <span>Form submissions</span>
+            <strong>{submissionCounts.total}</strong>
+          </article>
+          <article className="cms-stat-card">
+            <span>Audiobook ask</span>
+            <strong>{submissionCounts.audiobookAsk}</strong>
+          </article>
+          <article className="cms-stat-card">
+            <span>Audiobook join</span>
+            <strong>{submissionCounts.audiobookJoin}</strong>
+          </article>
         </div>
 
         <section className="cms-panel">
@@ -102,6 +129,9 @@ export default function AdminDashboardPage({ email, pages, mediaCount }: Dashboa
           <div className="cms-row-actions cms-row-actions-wrap">
             <Link href="/admin/pages" className="cms-ghost-btn">
               Manage pages
+            </Link>
+            <Link href="/admin/submissions" className="cms-ghost-btn">
+              Form submissions
             </Link>
             <Link href="/admin/media" className="cms-ghost-btn">
               Media library
@@ -113,6 +143,42 @@ export default function AdminDashboardPage({ email, pages, mediaCount }: Dashboa
               Create event page
             </Link>
           </div>
+        </section>
+
+        <section className="cms-panel">
+          <div className="cms-panel-head">
+            <h2>Recent form submissions</h2>
+            <Link href="/admin/submissions" className="cms-ghost-btn">
+              View all
+            </Link>
+          </div>
+          {recentSubmissions.length === 0 ? (
+            <p className="cms-empty">No form submissions yet.</p>
+          ) : (
+            <ul className="cms-simple-list">
+              {recentSubmissions.map((row) => (
+                <li key={`${row.formType}-${row.id}`}>
+                  <div>
+                    <strong>
+                      {row.name || 'Untitled'}{' '}
+                      <span className="cms-status-pill is-draft">{formTypeLabel(row.formType)}</span>
+                    </strong>
+                    <span>
+                      {formatSubmissionWhen(row.createdAt)}
+                      {row.email ? ` · ${row.email}` : row.phone ? ` · ${row.phone}` : ''}
+                      {' · '}
+                      {submissionSummary(row)}
+                    </span>
+                  </div>
+                  <div className="cms-row-actions">
+                    <Link href="/admin/submissions" className="cms-ghost-btn">
+                      Open
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className="cms-panel">
@@ -165,13 +231,29 @@ export const getServerSideProps: GetServerSideProps<DashboardProps> = async (con
   const gate = await requireAdminPage(context)
   if (!gate.ok) return { redirect: gate.redirect }
 
+  const emptyCounts: FormSubmissionCounts = {
+    total: 0,
+    join: 0,
+    contact: 0,
+    audiobookAsk: 0,
+    audiobookJoin: 0,
+  }
+
   try {
-    const [pages, media] = await Promise.all([listPages(), listMedia(false)])
+    const { getFormSubmissionCounts, listFormSubmissions } = await import('@/lib/formSubmissions.server')
+    const [pages, media, submissionCounts, recentSubmissions] = await Promise.all([
+      listPages(),
+      listMedia(false),
+      getFormSubmissionCounts(),
+      listFormSubmissions({ type: 'all', limit: 6 }),
+    ])
     return {
       props: {
         ...gate.props,
         pages: pages.map(toPagePublic),
         mediaCount: media.length,
+        submissionCounts,
+        recentSubmissions,
       },
     }
   } catch {
@@ -180,6 +262,8 @@ export const getServerSideProps: GetServerSideProps<DashboardProps> = async (con
         ...gate.props,
         pages: [],
         mediaCount: 0,
+        submissionCounts: emptyCounts,
+        recentSubmissions: [],
       },
     }
   }

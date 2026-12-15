@@ -101,6 +101,8 @@ export type AudiobookData = {
     paragraphs: AudiobookNoteParagraph[]
     signature: string
     photo: string
+    /** Launch / note video (left column). Empty = no video. */
+    videoUrl: string
     photoName: string
     photoCaption: string
   }
@@ -296,7 +298,9 @@ export function buildDefaultAudiobookData(): AudiobookData {
         },
       ],
       signature: '/assets/audiobook/signature.png',
-      photo: '/assets/vineet.jpg',
+      photo: '',
+      videoUrl:
+        'https://ik.imagekit.io/zkan0at6z/Vineet-nayar/Audiobook%20Launch%20Video.mp4',
       photoName: 'Vineet Nayar',
       photoCaption: 'Former CEO of HCL Technologies. Founder Chairman, Sampark Foundation.',
     },
@@ -426,8 +430,16 @@ export function resolveAudiobookSection<T extends AudiobookBlockType>(
   }
   if (type === 'audiobookNote') {
     const note = merged as AudiobookNoteData
-    // Placeholder portrait until a real one is picked in Admin.
-    if (!note.photo || note.photo === '/assets/figma/vineet-nayar.webp') note.photo = (defaults as AudiobookNoteData).photo
+    const defaultsNote = defaults as AudiobookNoteData
+    // New layout uses video, not portrait — drop old default photo paths.
+    if (
+      !note.photo ||
+      note.photo === '/assets/figma/vineet-nayar.webp' ||
+      note.photo === '/assets/vineet.jpg'
+    ) {
+      note.photo = ''
+    }
+    if (!note.videoUrl) note.videoUrl = defaultsNote.videoUrl
     // The highlighted part of this title was removed.
     if (note.headingHighlight === 'the right words.') note.headingHighlight = ''
     // The underline on the closing line was removed.
@@ -506,7 +518,14 @@ export function resolveAudiobookData(cmsData?: Record<string, unknown> | null): 
   if (merged.hero.eyebrow === 'The Audiobook' || merged.hero.eyebrow === 'Global Best Seller') {
     merged.hero.eyebrow = buildDefaultAudiobookData().hero.eyebrow
   }
-  // Placeholder portrait until a real one is picked in Admin.
-  if (!merged.note.photo || merged.note.photo === '/assets/figma/vineet-nayar.webp') merged.note.photo = buildDefaultAudiobookData().note.photo
+  const noteDefaults = buildDefaultAudiobookData().note
+  if (
+    !merged.note.photo ||
+    merged.note.photo === '/assets/figma/vineet-nayar.webp' ||
+    merged.note.photo === '/assets/vineet.jpg'
+  ) {
+    merged.note.photo = ''
+  }
+  if (!merged.note.videoUrl) merged.note.videoUrl = noteDefaults.videoUrl
   return merged
 }

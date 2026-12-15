@@ -8,6 +8,7 @@ const ADMIN_LOGO_URL =
 const NAV = [
   { href: '/admin/dashboard', label: 'Dashboard', exact: true },
   { href: '/admin/pages', label: 'Pages' },
+  { href: '/admin/submissions', label: 'Submissions' },
   { href: '/admin/media', label: 'Media' },
   { href: '/admin/settings', label: 'Menus' },
 ]

@@ -173,27 +173,268 @@
 @media(max-width:860px){.ab-root .ab-hero-in{grid-template-columns:1fr;gap:56px}.ab-root .ab-book{width:min(78%,300px)}}
 .ab-root .ab-solo{grid-template-columns:minmax(0,640px);justify-content:center}
 
-/* Author note: quote card, message left, portrait right */
-.ab-root .ab-note{padding:clamp(60px,8vw,110px) 0}
-.ab-root .ab-quote-card{position:relative;overflow:hidden;border-radius:32px;min-height:clamp(560px,52vw,720px);background:radial-gradient(70% 90% at 92% 40%,rgba(245,234,48,.12),transparent 70%),linear-gradient(110deg,#161616 35%,#1d1d15 100%);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.06);display:flex;align-items:center}
-.ab-root .ab-quote-mark{position:absolute;left:clamp(24px,4vw,56px);top:clamp(-30px,-1vw,-10px);font-family:var(--font);font-weight:900;font-size:clamp(220px,24vw,360px);line-height:1;color:rgba(245,234,48,.16);user-select:none;pointer-events:none}
-.ab-root .ab-quote-photo{position:absolute;right:0;bottom:0;width:54%;max-height:100%;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to bottom,transparent 0,#000 30%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to bottom,transparent 0,#000 30%);mask-composite:intersect}
-.ab-root .ab-quote-photo img{width:100%;height:auto;display:block}
-.ab-root .ab-quote-body{position:relative;z-index:1;width:min(100%,54%);padding:clamp(44px,6vw,84px) clamp(28px,5vw,72px)}
-.ab-root .ab-quote-body h2{font-size:var(--section-display-size);font-family:var(--font);font-size:clamp(28px,3.2vw,46px);font-weight:900;color:#fff;text-transform:uppercase;letter-spacing:-.035em;line-height:.98;margin:14px 0 28px}
-.ab-root .ab-quote-body h2 .ab-hl{color:#000;font-size:.82em}
-.ab-root .ab-quote-body p{font-size:clamp(15px,1.1vw,17px);line-height:1.65;font-style:italic;color:rgba(255,255,255,.84);margin-bottom:18px}
-.ab-root .ab-quote-body p.ab-big{font-size:clamp(18px,1.5vw,22px);font-weight:700;line-height:1.35;color:#fff;margin-bottom:22px}
-.ab-root .ab-quote-body mark{background:linear-gradient(var(--yellow),var(--yellow)) 0 90%/100% .45em no-repeat;color:#fff;padding:0 2px}
-.ab-root .ab-quote-by{margin-top:30px}
-.ab-root .ab-quote-sig{display:block;width:min(220px,60%);height:auto;margin:0 0 10px -4px;filter:invert(1);opacity:.92}
-.ab-root .ab-quote-by b{display:block;font-size:18px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:-.01em}
-.ab-root .ab-quote-by span{display:block;margin-top:4px;font-size:14px;color:rgba(255,255,255,.65);max-width:340px}
+/* Author note: full-bleed white, fixed video left, scroll typewriter right */
+.ab-root .ab-note{
+  --ab-note-track: 320vh;
+  background:#fff;
+  color:#111;
+  padding:0;
+}
+.ab-root .ab-note-track{
+  position:relative;
+  height:var(--ab-note-track);
+}
+/* Fixed pin via JS (site overflow-x:clip breaks position:sticky). */
+.ab-root .ab-note-stage{
+  display:flex;
+  align-items:center;
+  width:100%;
+  height:calc(100svh - var(--header,76px));
+  min-height:calc(100svh - var(--header,76px));
+  padding:clamp(20px,3vw,36px) 0;
+  background:#fff;
+  box-sizing:border-box;
+  z-index:2;
+}
+.ab-root .ab-note-stage.is-before{
+  position:relative;
+  top:auto;
+  left:auto;
+  right:auto;
+  bottom:auto;
+}
+.ab-root .ab-note-stage.is-pinned{
+  position:fixed;
+  top:var(--header,76px);
+  left:0;
+  right:0;
+}
+.ab-root .ab-note-stage.is-after{
+  position:absolute;
+  top:auto;
+  left:0;
+  right:0;
+  bottom:0;
+}
+.ab-root .ab-note-grid{
+  display:grid;
+  grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);
+  gap:clamp(24px,4vw,48px);
+  align-items:center;
+  width:100%;
+  height:100%;
+}
+.ab-root .ab-note-media{
+  position:relative;
+  width:min(100%,320px);
+  height:100%;
+  max-height:calc(100svh - var(--header,76px) - 40px);
+  border-radius:0;
+  overflow:hidden;
+  background:#000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  justify-self:start;
+  margin-right:auto;
+}
+.ab-root .ab-note-video{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center center;
+  background:#000;
+}
+.ab-root .ab-note-mute{
+  position:absolute;
+  right:14px;
+  bottom:14px;
+  z-index:3;
+  width:44px;
+  height:44px;
+  border:0;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:rgba(0,0,0,.55);
+  color:#fff;
+  cursor:pointer;
+  backdrop-filter:blur(8px);
+  transition:background .2s,transform .2s;
+}
+.ab-root .ab-note-mute:hover{
+  background:rgba(0,0,0,.75);
+  transform:scale(1.06);
+}
+.ab-root .ab-note-mute svg{width:20px;height:20px;display:block}
+.ab-root .ab-note-media-empty{
+  width:100%;
+  height:100%;
+  min-height:280px;
+  background:#f3f3f0;
+}
+.ab-root .ab-note-copy{
+  position:relative;
+  min-width:0;
+  min-height:0;
+  height:100%;
+  max-height:calc(100svh - var(--header,76px) - 48px);
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  padding-top:clamp(8px,1.5vh,20px);
+}
+.ab-root .ab-note-type{
+  position:relative;
+  flex:1;
+  min-height:0;
+  width:100%;
+  overflow:hidden;
+  padding:4px 0 12px;
+}
+.ab-root .ab-note-type-inner{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  width:100%;
+  will-change:transform;
+  transition:transform .05s linear;
+}
+.ab-root .ab-note-type.is-reduced{
+  overflow:visible;
+}
+.ab-root .ab-note-type.is-reduced .ab-note-type-inner{
+  transform:none !important;
+}
+.ab-root .ab-note-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  margin:0 0 14px;
+  color:#6b6b6b;
+  font-size:clamp(13px,1vw,15px);
+}
+.ab-root .ab-note-heading{
+  margin:0 0 22px;
+  max-width:18ch;
+  color:#111;
+  font-family:var(--font);
+  font-size:clamp(38px,4vw,56px);
+  font-weight:900;
+  letter-spacing:-.035em;
+  line-height:.98;
+  text-transform:uppercase;
+}
+.ab-root .ab-note-heading .hand-highlight,
+.ab-root .ab-note-heading mark,
+.ab-root .ab-note-type mark{
+  background:linear-gradient(var(--yellow),var(--yellow)) 0 88%/100% .42em no-repeat;
+  color:inherit;
+  padding:0 2px;
+}
+.ab-root .ab-note-type p{
+  margin:0 0 18px;
+  max-width:40ch;
+  color:#333;
+  font-size:clamp(25px,1.6vw,27px);
+  font-style:italic;
+  line-height:1.55;
+}
+.ab-root .ab-note-type p.ab-big{
+  color:#111;
+  font-size:clamp(27px,1.9vw,31px);
+  font-weight:700;
+  font-style:normal;
+  line-height:1.4;
+  margin-bottom:22px;
+}
+.ab-root .ab-note-by{
+  margin-top:18px;
+  padding-bottom:8px;
+}
+.ab-root .ab-note-by b{
+  display:block;
+  font-size:26px;
+  font-weight:800;
+  letter-spacing:-.01em;
+  text-transform:uppercase;
+  color:#111;
+}
+.ab-root .ab-note-by span{
+  display:block;
+  margin-top:6px;
+  max-width:34ch;
+  color:#6b6b6b;
+  font-size:24px;
+  line-height:1.45;
+}
+.ab-root .ab-note-caret{
+  display:inline-block;
+  width:.08em;
+  height:1.05em;
+  margin-left:2px;
+  vertical-align:-.12em;
+  background:#111;
+  animation:ab-note-blink 1s steps(1) infinite;
+}
+@keyframes ab-note-blink{
+  0%,49%{opacity:1}
+  50%,100%{opacity:0}
+}
 @media(max-width:860px){
-.ab-root .ab-quote-card{display:block;min-height:0}
-.ab-root .ab-quote-photo{position:relative;width:100%;height:360px;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,#000 55%,transparent 100%)}
-.ab-root .ab-quote-body{width:100%;padding:8px 24px 40px}
-.ab-root .ab-quote-mark{font-size:200px}
+  .ab-root .ab-note-track{height:min(var(--ab-note-track),300vh)}
+  .ab-root .ab-note-stage{
+    align-items:flex-start;
+    height:auto;
+    min-height:calc(100svh - var(--header,64px));
+    padding:clamp(16px,4vw,28px) 0 24px;
+  }
+  .ab-root .ab-note-grid{
+    grid-template-columns:1fr;
+    gap:18px;
+    height:auto;
+    align-items:start;
+  }
+  .ab-root .ab-note-media{
+    width:min(100%,280px);
+    height:min(42vh,360px);
+    max-height:min(42vh,360px);
+    justify-self:start;
+  }
+  .ab-root .ab-note-video{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+  }
+  .ab-root .ab-note-copy{
+    height:min(48vh,440px);
+    max-height:min(48vh,440px);
+    justify-content:flex-start;
+  }
+  .ab-root .ab-note-heading{max-width:none}
+  .ab-root .ab-note-type p{font-size:clamp(22px,5.2vw,25px)}
+  .ab-root .ab-note-type p.ab-big{font-size:clamp(24px,5.6vw,27px)}
+  .ab-root .ab-note-by b{font-size:22px}
+  .ab-root .ab-note-by span{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  .ab-root .ab-note-caret{display:none}
+  .ab-root .ab-note-track{height:auto}
+  .ab-root .ab-note-stage,
+  .ab-root .ab-note-stage.is-before,
+  .ab-root .ab-note-stage.is-pinned,
+  .ab-root .ab-note-stage.is-after{
+    position:relative;
+    top:auto;
+    left:auto;
+    right:auto;
+    bottom:auto;
+    height:auto;
+    min-height:0;
+  }
+  .ab-root .ab-note-copy{height:auto;max-height:none}
+  .ab-root .ab-note-type{overflow:visible;max-height:none}
 }
 
 .ab-root .ab-plat .ab-logo,.ab-root .ab-ico .ab-logo{width:22px;height:22px;flex:none;border-radius:5px;display:block;object-fit:contain}
@@ -258,17 +499,61 @@
 /* Hero: first row of "Listen on" pills holds 2, the rest sit on the next line(s) */
 .ab-root .ab-plats-break{flex-basis:100%;height:0;margin-top:-10px}
 
-/* Hero album card: square cover (hover = black overlay + play button), soundwave below, one white card */
-.ab-root .ab-album{background:#fff;border-radius:22px;padding:14px 14px 12px;box-shadow:0 4px 14px rgba(0,0,0,.05);width:100%;box-sizing:border-box}
-.ab-root .ab-album-art{position:relative;display:block;width:100%;aspect-ratio:1/1;padding:0;border:0;border-radius:14px;overflow:hidden;background:#fff;cursor:pointer}
+/* Hero album card: square cover + circular duration ring around play/pause (no soundwave) */
+.ab-root .ab-album{background:#fff;border-radius:22px;padding:14px;box-shadow:0 4px 14px rgba(0,0,0,.05);width:100%;box-sizing:border-box}
+.ab-root .ab-album-art{position:relative;display:block;width:100%;aspect-ratio:1/1;padding:0;border:0;border-radius:14px;overflow:hidden;background:#fff}
 .ab-root .ab-album-art img{display:block;width:100%;height:100%;object-fit:contain}
-/* Light black tint and the yellow play button are always shown; hover deepens the tint slightly */
-.ab-root .ab-album-overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.2);transition:background .25s}
-.ab-root .ab-album-art:hover .ab-album-overlay,.ab-root .ab-album-art:focus-visible .ab-album-overlay{background:rgba(0,0,0,.3)}
-.ab-root .ab-album-play{width:72px;height:72px;border-radius:50%;background:var(--yellow);color:#000;display:grid;place-items:center;box-shadow:0 10px 26px rgba(0,0,0,.25);transition:transform .25s}
-.ab-root .ab-album-art:hover .ab-album-play{transform:scale(1.08)}
+.ab-root .ab-album-overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.2);transition:background .25s;pointer-events:none}
+.ab-root .ab-album-art:hover .ab-album-overlay{background:rgba(0,0,0,.3)}
+.ab-root .ab-album-dial{position:relative;width:108px;height:108px;display:grid;place-items:center;pointer-events:auto}
+.ab-root .ab-album-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(0deg);pointer-events:none}
+.ab-root .ab-album-ring-track,
+.ab-root .ab-album-ring-progress{
+  fill:none;
+  stroke-width:3.5;
+  stroke-linecap:round;
+}
+.ab-root .ab-album-ring-track{stroke:#fff}
+.ab-root .ab-album-ring-progress{
+  stroke:var(--yellow);
+  transform:rotate(-90deg);
+  transform-origin:50% 50%;
+  transition:stroke-dashoffset .15s linear;
+}
+.ab-root .ab-album-seek{
+  position:absolute;
+  inset:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  padding:0;
+  cursor:pointer;
+  z-index:1;
+}
+.ab-root .ab-album-play{
+  position:relative;
+  z-index:2;
+  width:72px;
+  height:72px;
+  border:0;
+  border-radius:50%;
+  background:var(--yellow);
+  color:#000;
+  display:grid;
+  place-items:center;
+  box-shadow:0 10px 26px rgba(0,0,0,.25);
+  cursor:pointer;
+  transition:transform .25s,background .25s,color .25s,box-shadow .25s;
+}
+.ab-root .ab-album-play:hover{transform:scale(1.06)}
 .ab-root .ab-album-play svg{width:28px;height:28px}
-.ab-root .ab-album .ab-pwave{height:40px;gap:2px;margin:14px 2px 2px}
+/* Playing: white pause button */
+.ab-root .ab-album.ab-playing .ab-album-play,
+.ab-root .ab-album-dial.is-playing .ab-album-play{
+  background:#fff;
+  color:#111;
+  box-shadow:0 10px 28px rgba(0,0,0,.28);
+}
 /* Hero platform chips: smaller than the ones in the preview and closing CTA */
 .ab-root .ab-hero .ab-plats{gap:8px}
 .ab-root .ab-hero .ab-plat{gap:7px;padding:9px 14px 9px 11px;font-size:11px}

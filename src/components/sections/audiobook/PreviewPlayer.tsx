@@ -30,8 +30,11 @@ function Shell({ embedded, data, children }: { embedded: boolean; data: Audioboo
 
 type AlbumArt = { image: string; alt: string }
 
+const RING_R = 46
+const RING_C = 2 * Math.PI * RING_R
+
 /** Free preview card. Also owns the floating listen bar, which shares the same player.
- *  With `album`, renders the hero's album-art card: square cover with a hover play button, soundwave below. */
+ *  With `album`, renders the hero's album-art card: cover + circular duration ring (no soundwave). */
 export function PreviewPlayer({
   data,
   embedded = false,
@@ -100,23 +103,50 @@ export function PreviewPlayer({
   )
 
   if (album) {
+    const ringOffset = RING_C * (1 - Math.min(1, Math.max(0, progress)))
     return (
       <>
         <div className={['ab-album', playing ? 'ab-playing' : ''].filter(Boolean).join(' ')}>
-          <button
-            type="button"
-            className="ab-album-art"
-            onClick={toggle}
-            aria-label={playing ? 'Pause preview' : 'Play preview'}
-          >
+          <div className="ab-album-art">
             {album.image ? <img src={album.image} alt={album.alt} /> : null}
-            <span className="ab-album-overlay" aria-hidden="true">
-              <span className="ab-album-play">
-                <PlayPauseIcon playing={playing} />
-              </span>
-            </span>
-          </button>
-          {wave}
+            <div className="ab-album-overlay">
+              <div className={`ab-album-dial${playing ? ' is-playing' : ''}`}>
+                <svg className="ab-album-ring" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle className="ab-album-ring-track" cx="50" cy="50" r={RING_R} />
+                  <circle
+                    className="ab-album-ring-progress"
+                    cx="50"
+                    cy="50"
+                    r={RING_R}
+                    strokeDasharray={RING_C}
+                    strokeDashoffset={ringOffset}
+                  />
+                </svg>
+                <button
+                  type="button"
+                  className="ab-album-play"
+                  onClick={toggle}
+                  aria-label={playing ? 'Pause preview' : 'Play preview'}
+                >
+                  <PlayPauseIcon playing={playing} />
+                </button>
+                <button
+                  type="button"
+                  className="ab-album-seek"
+                  aria-label="Seek preview"
+                  onClick={(event) => {
+                    const rect = event.currentTarget.getBoundingClientRect()
+                    const x = event.clientX - rect.left - rect.width / 2
+                    const y = event.clientY - rect.top - rect.height / 2
+                    // 12 o'clock = 0, clockwise progress.
+                    let angle = Math.atan2(x, -y)
+                    if (angle < 0) angle += Math.PI * 2
+                    seek(angle / (Math.PI * 2))
+                  }}
+                />
+              </div>
+            </div>
+          </div>
         </div>
         {listenBar}
       </>
