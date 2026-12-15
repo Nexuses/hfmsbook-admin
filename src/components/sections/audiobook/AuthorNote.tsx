@@ -95,10 +95,10 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
   const rafSmoothRef = useRef(0)
   const [progress, setProgress] = useState(0)
   const [mode, setMode] = useState<PinMode>('before')
-  const [shiftY, setShiftY] = useState(0)
   const [reduced, setReduced] = useState(false)
   const [muted, setMuted] = useState(true)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const shiftYRef = useRef(0)
 
   const blocks = useMemo(() => buildBlocks(data), [data])
   const totalChars = useMemo(
@@ -121,9 +121,11 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
     if (!track || reduced) {
       targetProgressRef.current = 1
       displayProgressRef.current = 1
-      setProgress(1)
-      setMode('before')
-      return
+      const idle = window.requestAnimationFrame(() => {
+        setProgress(1)
+        setMode('before')
+      })
+      return () => window.cancelAnimationFrame(idle)
     }
 
     let raf = 0
@@ -192,7 +194,8 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
       if (!raf) raf = requestAnimationFrame(read)
     }
 
-    read()
+    // Defer first read so setState is not synchronous in the effect body.
+    raf = requestAnimationFrame(read)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
     return () => {
@@ -219,16 +222,20 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
     return () => stage.removeEventListener('wheel', onWheel)
   }, [reduced])
 
-  // Follow the caret while typing; when finished, keep the LAST content in view
-  // (previously shift reset to 0 and jumped back to the opening lines).
+  // Follow the caret while typing; when finished, keep the LAST content in view.
+  // Apply transform on the DOM node (no React setState) to satisfy set-state-in-effect.
   useLayoutEffect(() => {
+    const inner = typeInnerRef.current
+    if (!inner) return
+
     if (reduced) {
-      setShiftY(0)
+      shiftYRef.current = 0
+      inner.style.transform = ''
       return
     }
+
     const wrap = typeWrapRef.current
-    const inner = typeInnerRef.current
-    if (!wrap || !inner) return
+    if (!wrap) return
 
     const view = Math.max(1, wrap.clientHeight)
     const caret = caretRef.current
@@ -245,7 +252,9 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
 
     const maxShift = Math.max(0, inner.scrollHeight - view + 24)
     target = Math.min(target, maxShift)
-    setShiftY((prev) => (Math.abs(prev - target) > 0.5 ? target : prev))
+    if (Math.abs(shiftYRef.current - target) <= 0.5) return
+    shiftYRef.current = target
+    inner.style.transform = `translateY(-${target}px)`
   }, [visibleChars, reduced, progress, totalChars, done])
 
   const trackStyle = {
@@ -397,11 +406,7 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
 
             <div className="ab-note-copy" aria-live="polite">
               <div ref={typeWrapRef} className={`ab-note-type${reduced ? ' is-reduced' : ''}`}>
-                <div
-                  ref={typeInnerRef}
-                  className="ab-note-type-inner"
-                  style={reduced ? undefined : { transform: `translateY(-${shiftY}px)` }}
-                >
+                <div ref={typeInnerRef} className="ab-note-type-inner">
                   {reduced ? fullCopy : rendered}
                 </div>
               </div>
