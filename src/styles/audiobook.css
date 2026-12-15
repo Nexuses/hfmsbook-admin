@@ -232,7 +232,7 @@
   height:auto;
   aspect-ratio:9 / 16;
   max-height:var(--ab-note-media-max-h);
-  border-radius:0;
+  border-radius:22px;
   overflow:hidden;
   background:transparent;
   display:block;
@@ -424,6 +424,7 @@
     height:auto;
     aspect-ratio:9 / 16;
     max-height:var(--ab-note-media-max-h);
+    border-radius:18px;
     justify-self:start;
   }
   .ab-root .ab-note-video{
