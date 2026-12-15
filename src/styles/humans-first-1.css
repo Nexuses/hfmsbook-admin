@@ -36,7 +36,7 @@
 
 .hf-book-anim .hf-track {
   position: relative;
-  height: 860vh;
+  height: var(--hf-track-vh, 860vh);
 }
 
 .hf-book-anim .hf-stage {
@@ -734,8 +734,10 @@
     --hf-panel-content-nudge: 0;
   }
 
+  /* Beat the desktop inline track height (860vh+) so mobile isn't a tall empty scroll. */
   .hf-book-anim .hf-track {
-    height: auto;
+    height: auto !important;
+    min-height: 0 !important;
   }
 
   .hf-book-anim .hf-stage,

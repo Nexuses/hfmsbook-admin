@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AUDIOBOOK_ROLES, type AudiobookData } from '@/data/audiobook'
 import { checkContact } from './formUtils'
 import { SectionHeading } from './SectionHeading'
@@ -12,12 +12,24 @@ export function JoinCommunity({ data }: { data: AudiobookData['join'] }) {
   const [phone, setPhone] = useState('')
   const [city, setCity] = useState('')
   const [role, setRole] = useState(AUDIOBOOK_ROLES[0])
+  const [wants, setWants] = useState<string[]>([])
   const [updatesWhatsapp, setUpdatesWhatsapp] = useState(false)
   const [updatesEmail, setUpdatesEmail] = useState(false)
   const [errors, setErrors] = useState<Errors>(NO_ERRORS)
   const [message, setMessage] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
+  const formOpenedAtRef = useRef(0)
 
-  function submit() {
+  useEffect(() => {
+    formOpenedAtRef.current = Date.now()
+  }, [])
+
+  function toggleWant(want: string) {
+    setWants((current) => (current.includes(want) ? current.filter((item) => item !== want) : [...current, want]))
+  }
+
+  async function submit() {
     const contact = checkContact(email, phone)
     const next: Errors = {
       name: !name.trim(),
@@ -26,19 +38,58 @@ export function JoinCommunity({ data }: { data: AudiobookData['join'] }) {
       contact: contact.missing,
     }
     setErrors(next)
+    setSubmitError('')
     if (next.name || !contact.ok) return
 
-    const viaWhatsapp = updatesWhatsapp && phone.trim()
-    const viaEmail = updatesEmail && email.trim()
-    setMessage(
-      viaWhatsapp && viaEmail
-        ? 'Your welcome email and WhatsApp message are on their way.'
-        : viaWhatsapp
-          ? 'Your welcome WhatsApp message is on its way.'
-          : viaEmail
-            ? 'Your welcome email is on its way.'
-            : 'You are on the list. Tick a box next time to get updates by email or WhatsApp.',
-    )
+    setSubmitting(true)
+    try {
+      const response = await fetch('/api/audiobook', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          formType: 'audiobook-join',
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          city: city.trim(),
+          role,
+          wants,
+          updatesWhatsapp,
+          updatesEmail,
+          website: '',
+          company: '',
+          fax: '',
+          formOpenedAt: formOpenedAtRef.current,
+        }),
+      })
+
+      const contentType = response.headers.get('content-type') ?? ''
+      const dataJson = contentType.includes('application/json')
+        ? ((await response.json()) as { error?: string })
+        : null
+
+      if (!response.ok) {
+        setSubmitError(dataJson?.error || 'Something went wrong. Please try again.')
+        setSubmitting(false)
+        return
+      }
+
+      const viaWhatsapp = updatesWhatsapp && phone.trim()
+      const viaEmail = updatesEmail && email.trim()
+      setMessage(
+        viaWhatsapp && viaEmail
+          ? 'Your welcome email and WhatsApp message are on their way.'
+          : viaWhatsapp
+            ? 'Your welcome WhatsApp message is on its way.'
+            : viaEmail
+              ? 'Your welcome email is on its way.'
+              : 'You are on the list. Tick a box next time to get updates by email or WhatsApp.',
+      )
+      setSubmitting(false)
+    } catch {
+      setSubmitting(false)
+      setSubmitError('Unable to reach the server. Please try again.')
+    }
   }
 
   return (
@@ -107,6 +158,21 @@ export function JoinCommunity({ data }: { data: AudiobookData['join'] }) {
               </div>
             </div>
 
+            <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', opacity: 0, height: 0, overflow: 'hidden' }}>
+              <label>
+                Website
+                <input name="website" tabIndex={-1} autoComplete="off" />
+              </label>
+              <label>
+                Company
+                <input name="company" tabIndex={-1} autoComplete="off" />
+              </label>
+              <label>
+                Fax
+                <input name="fax" tabIndex={-1} autoComplete="off" />
+              </label>
+            </div>
+
             <details className="ab-more">
               <summary>Tell us a little more (optional)</summary>
               <div className="ab-fg2">
@@ -127,7 +193,12 @@ export function JoinCommunity({ data }: { data: AudiobookData['join'] }) {
               <div className="ab-tick">
                 {data.wants.map((want) => (
                   <label key={want} className="ab-ck">
-                    <input type="checkbox" /> {want}
+                    <input
+                      type="checkbox"
+                      checked={wants.includes(want)}
+                      onChange={() => toggleWant(want)}
+                    />{' '}
+                    {want}
                   </label>
                 ))}
               </div>
@@ -149,8 +220,13 @@ export function JoinCommunity({ data }: { data: AudiobookData['join'] }) {
               />{' '}
               Send me updates by email.
             </label>
-            <button type="button" className="ab-sub-btn" onClick={submit}>
-              {data.submitLabel}
+            {submitError ? (
+              <p className="ab-err" style={{ display: 'block', margin: '0 0 12px' }} role="alert">
+                {submitError}
+              </p>
+            ) : null}
+            <button type="button" className="ab-sub-btn" onClick={submit} disabled={submitting}>
+              {submitting ? 'Joining…' : data.submitLabel}
             </button>
           </div>
 

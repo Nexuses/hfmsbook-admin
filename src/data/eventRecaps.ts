@@ -188,7 +188,7 @@ export const EVENT_RECAPS: EventRecap[] = [
     feature: {
       title: 'Featured By HEC Paris',
       body: 'As companies race to become AI-first, Vineet Nayar argues the real shift is becoming human-first, and that the bigger risk is people losing confidence in their own value.',
-      ctaLabel: 'Read by HEC Paris',
+      ctaLabel: 'See the Full Feature',
       ctaUrl: 'https://www.hec.edu/en/dare/strategy-leadership/human-first-company-age-ai',
       youtubeId: 'YAq9Bh1Z9CM',
     },

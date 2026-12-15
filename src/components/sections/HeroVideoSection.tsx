@@ -29,10 +29,17 @@ export function HeroVideoSection({ youtubeId, label, title }: Props) {
   const [reduced, setReduced] = useState(false)
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() =>
-      setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches),
-    )
-    return () => cancelAnimationFrame(frame)
+    const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const mobileQuery = window.matchMedia('(max-width: 820px)')
+    const sync = () => setReduced(reduceQuery.matches || mobileQuery.matches)
+    const frame = requestAnimationFrame(sync)
+    reduceQuery.addEventListener('change', sync)
+    mobileQuery.addEventListener('change', sync)
+    return () => {
+      cancelAnimationFrame(frame)
+      reduceQuery.removeEventListener('change', sync)
+      mobileQuery.removeEventListener('change', sync)
+    }
   }, [])
 
   useEffect(() => {

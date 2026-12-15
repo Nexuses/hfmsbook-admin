@@ -27,9 +27,10 @@ function getAdminMongoUri() {
 
 function getClientOptions(): MongoClientOptions {
   return {
-    serverSelectionTimeoutMS: 20000,
-    connectTimeoutMS: 20000,
-    socketTimeoutMS: 45000,
+    // Keep short in local/dev so a dead Mongo host cannot block every page for 20s+.
+    serverSelectionTimeoutMS: 3000,
+    connectTimeoutMS: 3000,
+    socketTimeoutMS: 10000,
     maxPoolSize: 3,
     minPoolSize: 0,
     maxIdleTimeMS: 10000,

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AUDIOBOOK_ROLES, type AudiobookAskData } from '@/data/audiobook'
 import { checkContact } from './formUtils'
 import { SectionHeading } from './SectionHeading'
@@ -20,9 +20,16 @@ export function AskVineet({ data }: { data: AudiobookAskData }) {
   const [updatesEmail, setUpdatesEmail] = useState(false)
   const [errors, setErrors] = useState<Errors>(NO_ERRORS)
   const [sent, setSent] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
   const questionRef = useRef<HTMLTextAreaElement>(null)
+  const formOpenedAtRef = useRef(0)
 
-  function submit() {
+  useEffect(() => {
+    formOpenedAtRef.current = Date.now()
+  }, [])
+
+  async function submit() {
     const contact = checkContact(email, phone)
     const next: Errors = {
       question: question.trim().length < 10,
@@ -32,13 +39,56 @@ export function AskVineet({ data }: { data: AudiobookAskData }) {
       contact: contact.missing,
     }
     setErrors(next)
+    setSubmitError('')
     if (next.question || next.name || !contact.ok) return
-    setSent(true)
+
+    setSubmitting(true)
+    try {
+      const response = await fetch('/api/audiobook', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          formType: 'audiobook-ask',
+          question: question.trim(),
+          name: name.trim(),
+          city: city.trim(),
+          role,
+          email: email.trim(),
+          phone: phone.trim(),
+          publish,
+          updatesWhatsapp,
+          updatesEmail,
+          website: '',
+          company: '',
+          fax: '',
+          formOpenedAt: formOpenedAtRef.current,
+        }),
+      })
+
+      const contentType = response.headers.get('content-type') ?? ''
+      const dataJson = contentType.includes('application/json')
+        ? ((await response.json()) as { error?: string })
+        : null
+
+      if (!response.ok) {
+        setSubmitError(dataJson?.error || 'Something went wrong. Please try again.')
+        setSubmitting(false)
+        return
+      }
+
+      setSubmitting(false)
+      setSent(true)
+    } catch {
+      setSubmitting(false)
+      setSubmitError('Unable to reach the server. Please try again.')
+    }
   }
 
   function askAnother() {
     setSent(false)
     onQuestionChange('')
+    setSubmitError('')
+    formOpenedAtRef.current = Date.now()
   }
 
   return (
@@ -145,6 +195,22 @@ export function AskVineet({ data }: { data: AudiobookAskData }) {
               </div>
             </div>
 
+            {/* Honeypot fields — hidden from people, filled by bots */}
+            <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', opacity: 0, height: 0, overflow: 'hidden' }}>
+              <label>
+                Website
+                <input name="website" tabIndex={-1} autoComplete="off" />
+              </label>
+              <label>
+                Company
+                <input name="company" tabIndex={-1} autoComplete="off" />
+              </label>
+              <label>
+                Fax
+                <input name="fax" tabIndex={-1} autoComplete="off" />
+              </label>
+            </div>
+
             <label className="ab-ck">
               <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} /> I am
               happy for my first name and city to be published if Vineet answers my question.
@@ -165,8 +231,13 @@ export function AskVineet({ data }: { data: AudiobookAskData }) {
               />{' '}
               Send me updates by email.
             </label>
-            <button type="button" className="ab-sub-btn" onClick={submit}>
-              {data.submitLabel}
+            {submitError ? (
+              <p className="ab-err" style={{ display: 'block', margin: '0 0 12px' }} role="alert">
+                {submitError}
+              </p>
+            ) : null}
+            <button type="button" className="ab-sub-btn" onClick={submit} disabled={submitting}>
+              {submitting ? 'Sending…' : data.submitLabel}
             </button>
           </div>
 

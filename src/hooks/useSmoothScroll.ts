@@ -51,7 +51,7 @@ export function useSmoothScroll(enabled: boolean) {
       current += (target - current) * (1 - Math.exp(-dt * 9.5))
       if (Math.abs(target - current) < 0.35) current = target
       lastSet = Math.round(current)
-      window.scrollTo({ top: current, behavior: 'instant' })
+      window.scrollTo({ top: current, behavior: 'auto' })
       raf = current === target ? 0 : requestAnimationFrame(tick)
     }
 

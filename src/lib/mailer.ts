@@ -4,8 +4,16 @@ import {
   buildUserContactThankYouEmail,
   type ContactSubmission,
 } from './contactEmailTemplates'
+import {
+  buildAdminAudiobookAskEmail,
+  buildAdminAudiobookJoinEmail,
+  buildUserAudiobookAskThankYouEmail,
+  buildUserAudiobookJoinThankYouEmail,
+  type AudiobookAskSubmission,
+  type AudiobookJoinSubmission,
+} from './audiobookEmailTemplates'
 
-export type { JoinSubmission, ContactSubmission }
+export type { JoinSubmission, ContactSubmission, AudiobookAskSubmission, AudiobookJoinSubmission }
 
 type SendCleanResponse = {
   status?: string
@@ -68,6 +76,10 @@ export function getContactNotifyEmail(): string {
   return process.env.CONTACT_NOTIFY_EMAIL || getJoinNotifyEmail()
 }
 
+export function getAudiobookNotifyEmail(): string {
+  return process.env.AUDIOBOOK_NOTIFY_EMAIL || getContactNotifyEmail() || getJoinNotifyEmail()
+}
+
 export function assertJoinMailReady(): void {
   getSendCleanConfig()
   getMailFromEmail()
@@ -81,6 +93,16 @@ export function assertContactMailReady(): void {
   getMailFromEmail()
   if (!getContactNotifyEmail()) {
     throw new Error('Missing CONTACT_NOTIFY_EMAIL. Set the inbox that should receive contact form messages.')
+  }
+}
+
+export function assertAudiobookMailReady(): void {
+  getSendCleanConfig()
+  getMailFromEmail()
+  if (!getAudiobookNotifyEmail()) {
+    throw new Error(
+      'Missing AUDIOBOOK_NOTIFY_EMAIL (or JOIN_NOTIFY_EMAIL / CONTACT_NOTIFY_EMAIL). Set the inbox for Audiobook form messages.',
+    )
   }
 }
 
@@ -166,4 +188,64 @@ export async function sendContactEmails(submission: ContactSubmission) {
       html: thankYouEmail.html,
     }),
   ])
+}
+
+export async function sendAudiobookAskEmails(submission: AudiobookAskSubmission) {
+  const notifyEmail = getAudiobookNotifyEmail()
+  const replyEmail = getReplyEmail()
+  const adminEmail = buildAdminAudiobookAskEmail(submission)
+  const jobs = [
+    sendViaSendClean({
+      to: notifyEmail,
+      replyTo: submission.email || replyEmail,
+      subject: `[Audiobook Ask] Question from ${submission.name}`,
+      text: adminEmail.text,
+      html: adminEmail.html,
+    }),
+  ]
+
+  if (submission.email) {
+    const thankYouEmail = buildUserAudiobookAskThankYouEmail(submission)
+    jobs.push(
+      sendViaSendClean({
+        to: submission.email,
+        replyTo: replyEmail,
+        subject: 'We received your question | Humans First',
+        text: thankYouEmail.text,
+        html: thankYouEmail.html,
+      }),
+    )
+  }
+
+  await Promise.all(jobs)
+}
+
+export async function sendAudiobookJoinEmails(submission: AudiobookJoinSubmission) {
+  const notifyEmail = getAudiobookNotifyEmail()
+  const replyEmail = getReplyEmail()
+  const adminEmail = buildAdminAudiobookJoinEmail(submission)
+  const jobs = [
+    sendViaSendClean({
+      to: notifyEmail,
+      replyTo: submission.email || replyEmail,
+      subject: `[Audiobook Join] ${submission.name}`,
+      text: adminEmail.text,
+      html: adminEmail.html,
+    }),
+  ]
+
+  if (submission.email) {
+    const thankYouEmail = buildUserAudiobookJoinThankYouEmail(submission)
+    jobs.push(
+      sendViaSendClean({
+        to: submission.email,
+        replyTo: replyEmail,
+        subject: 'Welcome to the Humans First community',
+        text: thankYouEmail.text,
+        html: thankYouEmail.html,
+      }),
+    )
+  }
+
+  await Promise.all(jobs)
 }

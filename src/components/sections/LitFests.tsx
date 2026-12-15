@@ -47,10 +47,9 @@ function PinIcon() {
 
 function ClockIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      {/* Hands in the brand yellow */}
-      <path className="lf-clock-hands" d="M12 7v5l3 2" stroke="#f5ea30" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle className="lf-clock-face" cx="12" cy="12" r="9" fill="none" stroke="#000" strokeWidth="2" />
+      <path className="lf-clock-hands" d="M12 7v5l3 2" fill="none" stroke="#000" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -87,7 +86,7 @@ function CardA({ fest }: { fest: LitFest }) {
             </span>
           </div>
           <div className="lfa-pair">
-            <div className="lfa-tile">
+            <div className="lfa-tile lfa-tile--clock">
               <ClockIcon />
             </div>
             <span className="lfa-tile-txt">{soon ? 'Time to be announced' : fest.time}</span>

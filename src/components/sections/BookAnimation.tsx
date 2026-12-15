@@ -15,14 +15,18 @@ export function BookAnimation({ cmsData }: { cmsData?: BookAnimationCmsData } = 
   const pageImages = useMemo(() => buildFlipbookPageImages(data), [data])
   const spreadCount = Math.max(1, data.panels.length)
   const flipbookPageCount = 1 + spreadCount * 2
-  // Keep scroll distance proportional to panel count (4 panels ≈ 860vh).
+  // Desktop scroll distance proportional to panel count (4 panels ≈ 860vh). Mobile uses height:auto via CSS.
   const trackHeightVh = Math.max(860, 200 + spreadCount * 165)
 
   useBookAnimation(rootRef, flipbookRef, { spreadCount, pageImages, pageCount: flipbookPageCount })
 
   return (
     <section className="hf-book-anim" id="book" data-hf-book aria-label="Humans First book experience" ref={rootRef}>
-      <div className="hf-track" id="hf-track" style={{ height: `${trackHeightVh}vh` }}>
+      <div
+        className="hf-track"
+        id="hf-track"
+        style={{ ['--hf-track-vh' as string]: `${trackHeightVh}vh`, height: 'var(--hf-track-vh)' }}
+      >
         <div className="hf-stage">
           <div className="hf-hairline" id="hf-hairline" aria-hidden="true" />
 
