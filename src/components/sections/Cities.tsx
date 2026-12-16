@@ -6,6 +6,7 @@ import {
   type City,
 } from '../../data/cities'
 import { getEventRecapByCity } from '../../data/eventRecaps'
+import { cmsHeadingPick, hasCmsText } from '../../lib/cms/cmsText'
 import { revealStagger } from '../../utils/reveal'
 import { CityCardCountdown } from './CityCardCountdown'
 
@@ -19,11 +20,11 @@ type CitiesCmsData = {
 }
 
 export function Cities({ cmsData }: { cmsData?: CitiesCmsData } = {}) {
-  const heading = {
-    titleLead: cmsData?.heading?.titleLead || CITIES_HEADING.titleLead,
-    titleHighlight: cmsData?.heading?.titleHighlight || CITIES_HEADING.titleHighlight,
-    subtitle: cmsData?.heading?.subtitle || CITIES_HEADING.subtitle,
-  }
+  const headingData = (cmsData?.heading || {}) as Record<string, unknown>
+  const titleLead = cmsHeadingPick(headingData, 'titleLead', CITIES_HEADING.titleLead)
+  const titleHighlight = cmsHeadingPick(headingData, 'titleHighlight', CITIES_HEADING.titleHighlight)
+  const subtitle = cmsHeadingPick(headingData, 'subtitle', CITIES_HEADING.subtitle)
+  const showTitle = hasCmsText(titleLead, titleHighlight)
   // CMS order is intentional. Empty array means intentionally cleared — do not resurrect defaults.
   const cities = Array.isArray(cmsData?.cities) ? cmsData.cities : ORDERED_CITIES
 
@@ -31,26 +32,36 @@ export function Cities({ cmsData }: { cmsData?: CitiesCmsData } = {}) {
     <section className="section cities-section post-scroll-reveal" id="cities-cards">
       <div className="wrap">
         <div className="cities-head reveal reveal-from-bottom">
-          <h2 className="display">
-            {(() => {
-              const lead = heading.titleLead
-              const name = 'Vineet Nayar'
-              if (lead.includes(name)) {
-                const parts = lead.split(name)
-                return (
-                  <>
-                    {parts[0]}
-                    <span className="name-highlight">{name}</span>
-                    {parts[1]}
-                  </>
-                )
-              }
-
-              return lead
-            })()}
-            <span className="hand-highlight">{heading.titleHighlight}</span>
-          </h2>
-          <p className="cities-head-note">{heading.subtitle}</p>
+          {showTitle ? (
+            <h2 className="display">
+              {titleLead ? (
+                <span className="heading-lead" data-cms-path="heading.titleLead">
+                  {(() => {
+                    const name = 'Vineet Nayar'
+                    if (!titleLead.includes(name)) return titleLead
+                    const parts = titleLead.split(name)
+                    return (
+                      <>
+                        {parts[0]}
+                        <span className="name-highlight">{name}</span>
+                        {parts[1]}
+                      </>
+                    )
+                  })()}
+                </span>
+              ) : null}
+              {titleHighlight ? (
+                <span className="hand-highlight" data-cms-path="heading.titleHighlight">
+                  {titleHighlight}
+                </span>
+              ) : null}
+            </h2>
+          ) : null}
+          {subtitle ? (
+            <p className="cities-head-note" data-cms-path="heading.subtitle">
+              {subtitle}
+            </p>
+          ) : null}
         </div>
 
         <div className="city-cards">

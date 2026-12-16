@@ -86,6 +86,14 @@ function MediaUrlField({
   )
 }
 
+const HEADING_FIELD_LABELS: Record<string, string> = {
+  eyebrow: 'Eyebrow',
+  titleLead: 'Title lead',
+  titleHighlight: 'Title highlight',
+  subtitle: 'Subtitle',
+  lede: 'Lede',
+}
+
 function HeadingEditor({
   heading,
   onChange,
@@ -98,11 +106,22 @@ function HeadingEditor({
   return (
     <div className="cms-subgrid">
       {fields.map((key) => (
-        <Field key={key} label={key}>
-          <input
-            value={text(heading[key])}
-            onChange={(event) => onChange({ ...heading, [key]: event.target.value })}
-          />
+        <Field key={key} label={HEADING_FIELD_LABELS[key] || key}>
+          <div className="cms-inline-actions">
+            <input
+              value={text(heading[key])}
+              placeholder="Leave empty to hide"
+              onChange={(event) => onChange({ ...heading, [key]: event.target.value })}
+            />
+            <button
+              type="button"
+              className="cms-ghost-btn"
+              disabled={!text(heading[key])}
+              onClick={() => onChange({ ...heading, [key]: '' })}
+            >
+              Clear
+            </button>
+          </div>
         </Field>
       ))}
     </div>
@@ -122,28 +141,30 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
         <div className="cms-fields">
           <Field label="Heading line (above the logo mark)">
             <input
-              value={text(data.headingLead) || HERO_DEFAULTS.headingLead}
+              value={text(data.headingLead)}
+              placeholder={HERO_DEFAULTS.headingLead}
               onChange={(event) => patch({ headingLead: event.target.value })}
             />
           </Field>
           <MediaUrlField
             label="Heading image (the handwritten logo mark)"
             kind="image"
-            value={text(data.markImage) || HERO_DEFAULTS.markImage}
+            value={text(data.markImage)}
             onChange={(url) => patch({ markImage: url })}
           />
           <Field label="Heading image alt text">
             <input
-              value={text(data.markAlt) || HERO_DEFAULTS.markAlt}
+              value={text(data.markAlt)}
+              placeholder={HERO_DEFAULTS.markAlt}
               onChange={(event) => patch({ markAlt: event.target.value })}
             />
           </Field>
           <Field label="Quote">
             <textarea
               rows={4}
-              value={text(data.quote) || HERO_DEFAULTS.quote}
+              value={text(data.quote)}
+              placeholder={HERO_DEFAULTS.quote}
               onChange={(event) => patch({ quote: event.target.value })}
-              placeholder="Hero quote"
             />
           </Field>
           <Field label="Main button text (used until you edit the buttons below)">
@@ -174,20 +195,22 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
           </Field>
           <Field label="YouTube ID or link">
             <input
-              value={text(data.youtubeId) || HERO_DEFAULTS.youtubeId}
-              onChange={(event) => patch({ youtubeId: event.target.value })}
+              value={text(data.youtubeId)}
               placeholder={HERO_DEFAULTS.youtubeId}
+              onChange={(event) => patch({ youtubeId: event.target.value })}
             />
           </Field>
           <Field label="Video label (bottom-left of the video)">
             <input
-              value={text(data.videoLabel) || HERO_DEFAULTS.videoLabel}
+              value={text(data.videoLabel)}
+              placeholder={HERO_DEFAULTS.videoLabel}
               onChange={(event) => patch({ videoLabel: event.target.value })}
             />
           </Field>
           <Field label="Video title (shown in the player)">
             <input
-              value={text(data.videoTitle) || HERO_DEFAULTS.videoTitle}
+              value={text(data.videoTitle)}
+              placeholder={HERO_DEFAULTS.videoTitle}
               onChange={(event) => patch({ videoTitle: event.target.value })}
             />
           </Field>
@@ -732,27 +755,29 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
           </div>
           <Field label="Hero caption">
             <input
-              value={text(data.heroCap) || defaults.heroCap}
+              value={text(data.heroCap)}
               onChange={(e) => patch({ heroCap: e.target.value, panels, blocks })}
             />
           </Field>
           {FEATURES.bookWhatItIs ? (
             <Field label="CTA label">
               <input
-                value={text(data.ctaLabel) || defaults.ctaLabel}
+                value={text(data.ctaLabel)}
+                placeholder={defaults.ctaLabel}
                 onChange={(e) => patch({ ctaLabel: e.target.value, panels, blocks })}
               />
             </Field>
           ) : null}
           <Field label="Tap hint">
             <input
-              value={text(data.tapHint) || defaults.tapHint}
+              value={text(data.tapHint)}
+              placeholder={defaults.tapHint}
               onChange={(e) => patch({ tapHint: e.target.value, panels, blocks })}
             />
           </Field>
           <MediaUrlField
             label="Book cover image"
-            value={text(data.coverImage) || defaults.coverImage}
+            value={text(data.coverImage)}
             kind="image"
             onChange={(url) => patch({ coverImage: url, panels, blocks })}
           />
@@ -916,13 +941,14 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
           </div>
           <Field label="Title lead">
             <input
-              value={text(data.titleLead) || defaults.titleLead}
+              value={text(data.titleLead)}
               onChange={(e) => patch({ titleLead: e.target.value })}
             />
           </Field>
           <Field label="Title highlight">
             <input
-              value={text(data.titleHighlight) || defaults.titleHighlight}
+              value={text(data.titleHighlight)}
+              placeholder={defaults.titleHighlight}
               onChange={(e) => patch({ titleHighlight: e.target.value })}
             />
           </Field>
@@ -960,19 +986,20 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
           <Field label="Quote">
             <textarea
               rows={3}
-              value={text(data.quote) || defaults.quote}
+              value={text(data.quote)}
+              placeholder={defaults.quote}
               onChange={(e) => patch({ quote: e.target.value })}
             />
           </Field>
           <MediaUrlField
             label="Portrait image"
-            value={text(data.portraitUrl) || defaults.portraitUrl}
+            value={text(data.portraitUrl)}
             kind="image"
             onChange={(url) => patch({ portraitUrl: url })}
           />
           <MediaUrlField
             label="Signature image"
-            value={text(data.signatureUrl) || defaults.signatureUrl}
+            value={text(data.signatureUrl)}
             kind="image"
             onChange={(url) => patch({ signatureUrl: url })}
           />
@@ -991,32 +1018,35 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
           </div>
           <Field label="Eyebrow">
             <input
-              value={text(data.eyebrow) || defaults.eyebrow}
+              value={text(data.eyebrow)}
               onChange={(e) => patch({ eyebrow: e.target.value })}
             />
           </Field>
           <Field label="Title lead">
             <input
-              value={text(data.titleLead) || defaults.titleLead}
+              value={text(data.titleLead)}
+              placeholder={defaults.titleLead}
               onChange={(e) => patch({ titleLead: e.target.value })}
             />
           </Field>
           <Field label="Title highlight">
             <input
-              value={text(data.titleHighlight) || defaults.titleHighlight}
+              value={text(data.titleHighlight)}
+              placeholder={defaults.titleHighlight}
               onChange={(e) => patch({ titleHighlight: e.target.value })}
             />
           </Field>
           <Field label="Body">
             <textarea
               rows={4}
-              value={text(data.body) || defaults.body}
+              value={text(data.body)}
+              placeholder={defaults.body}
               onChange={(e) => patch({ body: e.target.value })}
             />
           </Field>
           <MediaUrlField
             label="Background video"
-            value={text(data.videoUrl) || defaults.videoUrl}
+            value={text(data.videoUrl)}
             kind="video"
             onChange={(url) => patch({ videoUrl: url })}
           />
@@ -1284,7 +1314,8 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
           <Field label="Lede more">
             <textarea
               rows={2}
-              value={text(heading.ledeMore) || text(defaults.heading.ledeMore)}
+              value={text(heading.ledeMore)}
+              placeholder={text(defaults.heading.ledeMore)}
               onChange={(e) => patch({ heading: { ...heading, ledeMore: e.target.value } })}
             />
           </Field>
@@ -1482,19 +1513,21 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
           </div>
           <Field label="Eyebrow">
             <input
-              value={text(data.eyebrow) || defaults.eyebrow}
+              value={text(data.eyebrow)}
               onChange={(e) => patch({ eyebrow: e.target.value })}
             />
           </Field>
           <Field label="Title lead">
             <input
-              value={text(data.titleLead) || defaults.titleLead}
+              value={text(data.titleLead)}
+              placeholder={defaults.titleLead}
               onChange={(e) => patch({ titleLead: e.target.value })}
             />
           </Field>
           <Field label="Title highlight">
             <input
-              value={text(data.titleHighlight) || defaults.titleHighlight}
+              value={text(data.titleHighlight)}
+              placeholder={defaults.titleHighlight}
               onChange={(e) => patch({ titleHighlight: e.target.value })}
             />
           </Field>
@@ -1550,32 +1583,37 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
           </div>
           <Field label="Kicker">
             <input
-              value={text(data.kicker) || defaults.kicker}
+              value={text(data.kicker)}
+              placeholder={defaults.kicker}
               onChange={(e) => patch({ kicker: e.target.value })}
             />
           </Field>
           <Field label="Title lead">
             <input
-              value={text(data.titleLead) || defaults.titleLead}
+              value={text(data.titleLead)}
+              placeholder={defaults.titleLead}
               onChange={(e) => patch({ titleLead: e.target.value })}
             />
           </Field>
           <Field label="Title highlight">
             <input
-              value={text(data.titleHighlight) || defaults.titleHighlight}
+              value={text(data.titleHighlight)}
+              placeholder={defaults.titleHighlight}
               onChange={(e) => patch({ titleHighlight: e.target.value })}
             />
           </Field>
           <Field label="Intro">
             <textarea
               rows={3}
-              value={text(data.intro) || defaults.intro}
+              value={text(data.intro)}
+              placeholder={defaults.intro}
               onChange={(e) => patch({ intro: e.target.value })}
             />
           </Field>
           <Field label="Count suffix">
             <input
-              value={text(data.countSuffix) || defaults.countSuffix}
+              value={text(data.countSuffix)}
+              placeholder={defaults.countSuffix}
               onChange={(e) => patch({ countSuffix: e.target.value })}
             />
           </Field>

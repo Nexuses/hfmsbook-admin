@@ -8,6 +8,7 @@ import {
   scatterWallNotes,
   type WallNote,
 } from '../../data/wall'
+import { cmsPick, hasCmsText } from '../../lib/cms/cmsText'
 import { revealDelay } from '../../utils/reveal'
 
 const NOTE_WIDTH = 148
@@ -93,13 +94,17 @@ export function WallWidget({ cmsData }: { cmsData?: WallCmsData } = {}) {
   const [word, setWord] = useState('')
   const [name, setName] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const kicker = cmsData?.kicker?.trim() || 'The Humans First Wall'
-  const titleLead = cmsData?.titleLead?.trim() || 'What part of being human'
-  const titleHighlight = cmsData?.titleHighlight?.trim() || 'will you never give up?'
-  const intro =
-    cmsData?.intro?.trim() ||
-    'You probably already know. Add it to the wall, beside hundreds who felt the same.'
-  const countSuffix = cmsData?.countSuffix?.trim() || 'answers and counting across India.'
+  const data = (cmsData || {}) as Record<string, unknown>
+  const kicker = cmsPick(data, 'kicker', 'The Humans First Wall')
+  const titleLead = cmsPick(data, 'titleLead', 'What part of being human')
+  const titleHighlight = cmsPick(data, 'titleHighlight', 'will you never give up?')
+  const intro = cmsPick(
+    data,
+    'intro',
+    'You probably already know. Add it to the wall, beside hundreds who felt the same.',
+  )
+  const countSuffix = cmsPick(data, 'countSuffix', 'answers and counting across India.')
+  const showTitle = hasCmsText(titleLead, titleHighlight)
 
   useEffect(() => {
     let cancelled = false
@@ -192,14 +197,30 @@ export function WallWidget({ cmsData }: { cmsData?: WallCmsData } = {}) {
   return (
     <section className="hf-wall-widget post-scroll-reveal" id="wall" data-hf-wall aria-label="The Humans First Wall">
       <div className="hf-wall-wrap">
-        <p className="hf-wall-kicker reveal reveal-from-bottom">{kicker}</p>
-        <h2 className="display hf-wall-q reveal reveal-from-bottom" style={revealDelay(60)}>
-          <span className="hf-wall-q-lead">{titleLead}</span>
-          <span className="hand-highlight">{titleHighlight}</span>
-        </h2>
-        <p className="hf-wall-intro reveal reveal-from-bottom" style={revealDelay(120)}>
-          {intro}
-        </p>
+        {kicker ? (
+          <p className="hf-wall-kicker reveal reveal-from-bottom" data-cms-path="kicker">
+            {kicker}
+          </p>
+        ) : null}
+        {showTitle ? (
+          <h2 className="display hf-wall-q reveal reveal-from-bottom" style={revealDelay(60)}>
+            {titleLead ? (
+              <span className="hf-wall-q-lead" data-cms-path="titleLead">
+                {titleLead}
+              </span>
+            ) : null}
+            {titleHighlight ? (
+              <span className="hand-highlight" data-cms-path="titleHighlight">
+                {titleHighlight}
+              </span>
+            ) : null}
+          </h2>
+        ) : null}
+        {intro ? (
+          <p className="hf-wall-intro reveal reveal-from-bottom" style={revealDelay(120)} data-cms-path="intro">
+            {intro}
+          </p>
+        ) : null}
 
         <div className="whiteboard reveal reveal-from-bottom" ref={boardRef} data-hf-wall-board style={revealDelay(180)}>
           {notes.map((note) => (

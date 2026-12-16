@@ -5,6 +5,7 @@ import { CityEvents, type CityEventsCmsData } from '@/components/sections/CityEv
 import { LitFestsA, LitFestsB } from '@/components/sections/LitFests'
 import type { LitFestsCmsData } from '@/data/litFests'
 import { Hero, type HeroCmsData } from '@/components/sections/Hero'
+import { cmsHeadingPick, hasCmsText } from '@/lib/cms/cmsText'
 import { richBodyToHtml } from '@/lib/cms/sanitizeHtml'
 import { AudiobookLegacyBlock, renderAudiobookBlock } from '@/components/sections/audiobook/blocks'
 import { AudiobookPlayerProvider } from '@/components/sections/audiobook/AudiobookPlayerContext'
@@ -343,24 +344,44 @@ function LinkListBlock({ data }: { data: Record<string, unknown> }) {
 }
 
 function FaqBlock({ data }: { data: FaqData }) {
+  const headingData = (data.heading || {}) as Record<string, unknown>
   const heading = {
-    eyebrow: data.heading?.eyebrow || FAQ_HEADING.eyebrow,
-    titleLead: data.heading?.titleLead || FAQ_HEADING.titleLead,
-    titleHighlight: data.heading?.titleHighlight || FAQ_HEADING.titleHighlight,
-    lede: data.heading?.lede || FAQ_HEADING.lede,
+    eyebrow: cmsHeadingPick(headingData, 'eyebrow', FAQ_HEADING.eyebrow),
+    titleLead: cmsHeadingPick(headingData, 'titleLead', FAQ_HEADING.titleLead),
+    titleHighlight: cmsHeadingPick(headingData, 'titleHighlight', FAQ_HEADING.titleHighlight),
+    lede: cmsHeadingPick(headingData, 'lede', FAQ_HEADING.lede),
   }
+  const showTitle = hasCmsText(heading.titleLead, heading.titleHighlight)
   const items = Array.isArray(data.items) ? data.items : FAQ_ITEMS
 
   return (
     <section className="hfms-faq-section" aria-label="Frequently asked questions">
       <div className="hfms-faq-wrap">
         <div className="hfms-faq-copy">
-          {heading.eyebrow ? <p className="hfms-faq-eyebrow">{heading.eyebrow}</p> : null}
-          <h2 className="hfms-faq-title">
-            <span className="hfms-faq-title-lead">{heading.titleLead}</span>
-            <span className="hand-highlight">{heading.titleHighlight}</span>
-          </h2>
-          {heading.lede ? <p className="hfms-faq-lede">{heading.lede}</p> : null}
+          {heading.eyebrow ? (
+            <p className="hfms-faq-eyebrow" data-cms-path="heading.eyebrow">
+              {heading.eyebrow}
+            </p>
+          ) : null}
+          {showTitle ? (
+            <h2 className="hfms-faq-title">
+              {heading.titleLead ? (
+                <span className="hfms-faq-title-lead" data-cms-path="heading.titleLead">
+                  {heading.titleLead}
+                </span>
+              ) : null}
+              {heading.titleHighlight ? (
+                <span className="hand-highlight" data-cms-path="heading.titleHighlight">
+                  {heading.titleHighlight}
+                </span>
+              ) : null}
+            </h2>
+          ) : null}
+          {heading.lede ? (
+            <p className="hfms-faq-lede" data-cms-path="heading.lede">
+              {heading.lede}
+            </p>
+          ) : null}
         </div>
         <FaqAccordion items={items} />
       </div>

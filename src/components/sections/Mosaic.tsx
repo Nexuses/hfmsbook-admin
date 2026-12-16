@@ -1,6 +1,7 @@
 import { useMemo, useState, type MouseEvent } from 'react'
 import { MOSAIC_COLS, MOSAIC_HEADING, type MosaicPhoto } from '../../data/mosaic'
 import { useModal } from '../../context/ModalContext'
+import { cmsHeadingPick, hasCmsText } from '../../lib/cms/cmsText'
 import { revealDelay, revealStagger } from '../../utils/reveal'
 
 function MosaicPlayIcon() {
@@ -43,11 +44,13 @@ export function Mosaic({ cmsData }: { cmsData?: MosaicCmsData } = {}) {
     visible: false,
   })
 
+  const headingData = (cmsData?.heading || {}) as Record<string, unknown>
   const heading = {
-    titleLead: cmsData?.heading?.titleLead || MOSAIC_HEADING.titleLead,
-    titleHighlight: cmsData?.heading?.titleHighlight || MOSAIC_HEADING.titleHighlight,
-    lede: cmsData?.heading?.lede || MOSAIC_HEADING.lede,
+    titleLead: cmsHeadingPick(headingData, 'titleLead', MOSAIC_HEADING.titleLead),
+    titleHighlight: cmsHeadingPick(headingData, 'titleHighlight', MOSAIC_HEADING.titleHighlight),
+    lede: cmsHeadingPick(headingData, 'lede', MOSAIC_HEADING.lede),
   }
+  const showTitle = hasCmsText(heading.titleLead, heading.titleHighlight)
 
   const cmsPhotos = cmsData?.photos
   const columns = useMemo(() => {
@@ -89,13 +92,25 @@ export function Mosaic({ cmsData }: { cmsData?: MosaicCmsData } = {}) {
   return (
     <section className="mosaic-section post-scroll-reveal" id="mosaic">
       <div className="mosaic-heading">
-        <h2 className="display reveal reveal-from-bottom">
-          <span className="heading-lead">{heading.titleLead}</span>
-          <span className="hand-highlight">{heading.titleHighlight}</span>
-        </h2>
-        <p className="lede reveal reveal-from-bottom" style={revealDelay(80)}>
-          {heading.lede}
-        </p>
+        {showTitle ? (
+          <h2 className="display reveal reveal-from-bottom">
+            {heading.titleLead ? (
+              <span className="heading-lead" data-cms-path="heading.titleLead">
+                {heading.titleLead}
+              </span>
+            ) : null}
+            {heading.titleHighlight ? (
+              <span className="hand-highlight" data-cms-path="heading.titleHighlight">
+                {heading.titleHighlight}
+              </span>
+            ) : null}
+          </h2>
+        ) : null}
+        {heading.lede ? (
+          <p className="lede reveal reveal-from-bottom" style={revealDelay(80)} data-cms-path="heading.lede">
+            {heading.lede}
+          </p>
+        ) : null}
       </div>
 
       <div className="mosaic-grid" onMouseLeave={hideCursorHint}>

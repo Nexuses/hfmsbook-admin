@@ -7,18 +7,61 @@ import {
   type LitFest,
   type LitFestsCmsData,
 } from '../../data/litFests'
+import { cmsHeadingPick, hasCmsText } from '../../lib/cms/cmsText'
 
 function resolve(cmsData?: LitFestsCmsData) {
+  const headingData = (cmsData?.heading || {}) as Record<string, unknown>
   return {
     heading: {
-      titleLead: cmsData?.heading?.titleLead || LIT_FESTS_HEADING.titleLead,
-      titleHighlight: cmsData?.heading?.titleHighlight || LIT_FESTS_HEADING.titleHighlight,
-      lede: cmsData?.heading?.lede || LIT_FESTS_HEADING.lede,
+      titleLead: cmsHeadingPick(headingData, 'titleLead', LIT_FESTS_HEADING.titleLead),
+      titleHighlight: cmsHeadingPick(headingData, 'titleHighlight', LIT_FESTS_HEADING.titleHighlight),
+      lede: cmsHeadingPick(headingData, 'lede', LIT_FESTS_HEADING.lede),
     },
     festivals: (Array.isArray(cmsData?.festivals) ? cmsData.festivals : LIT_FESTS).map((fest) =>
       LEGACY_FEST_IMAGES[fest.image] ? { ...fest, image: LEGACY_FEST_IMAGES[fest.image] } : fest,
     ),
   }
+}
+
+function LitFestHeading({
+  heading,
+  titleId,
+  handClass,
+  ledeClass,
+}: {
+  heading: { titleLead: string; titleHighlight: string; lede: string }
+  titleId: string
+  handClass: string
+  ledeClass: string
+}) {
+  const showTitle = hasCmsText(heading.titleLead, heading.titleHighlight)
+  return (
+    <>
+      {showTitle ? (
+        <h2 id={titleId}>
+          {heading.titleLead ? (
+            <span className="heading-lead" data-cms-path="heading.titleLead">
+              {heading.titleLead}
+            </span>
+          ) : null}
+          {heading.titleHighlight ? (
+            <span className={handClass} data-cms-path="heading.titleHighlight">
+              {heading.titleHighlight}
+            </span>
+          ) : null}
+        </h2>
+      ) : (
+        <h2 id={titleId} className="sr-only">
+          Lit fests
+        </h2>
+      )}
+      {heading.lede ? (
+        <p className={ledeClass} data-cms-path="heading.lede">
+          {heading.lede}
+        </p>
+      ) : null}
+    </>
+  )
 }
 
 /** The venue, as a link that opens Google Maps with the place pinned (plain text when TBA). */
@@ -166,11 +209,7 @@ export function LitFestsA({ cmsData }: { cmsData?: LitFestsCmsData } = {}) {
     <section id="lit-fests-a" ref={rootRef} aria-labelledby="lfa-title">
       <div className="lfa-wrap">
         <div className="lfa-head">
-          <h2 id="lfa-title">
-            {heading.titleLead}
-            <span className="lfa-hand">{heading.titleHighlight}</span>
-          </h2>
-          <p className="lfa-lede">{heading.lede}</p>
+          <LitFestHeading heading={heading} titleId="lfa-title" handClass="lfa-hand" ledeClass="lfa-lede" />
         </div>
         <ul className="lfa-stack">
           {festivals.map((fest) => (
@@ -236,11 +275,7 @@ export function LitFestsB({ cmsData }: { cmsData?: LitFestsCmsData } = {}) {
     <section id="lit-fests-b" aria-labelledby="lfb-title">
       <div className="lfb-wrap">
         <div className="lfb-head">
-          <h2 id="lfb-title">
-            {heading.titleLead}
-            <span className="lfb-hand">{heading.titleHighlight}</span>
-          </h2>
-          <p className="lfb-lede">{heading.lede}</p>
+          <LitFestHeading heading={heading} titleId="lfb-title" handClass="lfb-hand" ledeClass="lfb-lede" />
         </div>
         <ul className="lfb-list">
           {festivals.map((fest) => (

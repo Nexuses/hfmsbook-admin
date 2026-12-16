@@ -11,11 +11,23 @@ export function SectionHeading({ eyebrow, before, highlight }: SectionHeadingPro
   if (!hasEyebrow && !hasHeading) return null
   return (
     <>
-      {hasEyebrow ? <span className="ab-eyebrow">{eyebrow}</span> : null}
+      {hasEyebrow ? (
+        <span className="ab-eyebrow" data-cms-path="eyebrow">
+          {eyebrow}
+        </span>
+      ) : null}
       {hasHeading ? (
         <h2 className="display ab-h2" style={{ marginTop: hasEyebrow ? 14 : 0 }}>
-          {before}
-          {highlight ? <span className="hand-highlight">{highlight}</span> : null}
+          {before?.trim() ? (
+            <span className="heading-lead" data-cms-path="headingBefore">
+              {before}
+            </span>
+          ) : null}
+          {highlight?.trim() ? (
+            <span className="hand-highlight" data-cms-path="headingHighlight">
+              {highlight}
+            </span>
+          ) : null}
         </h2>
       ) : null}
     </>

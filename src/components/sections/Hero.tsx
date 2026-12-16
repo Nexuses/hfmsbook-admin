@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import { BOOK_AVAILABILITY } from '../../data/bookPageContent'
+import { cmsPick, hasCmsText } from '../../lib/cms/cmsText'
 import { HERO_DEFAULTS } from '../../lib/cms/heroDefaults'
 import { resolveNavHref } from '../../utils/nav'
 import { readButtons } from '../../lib/cms/buttons'
@@ -37,13 +38,15 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
     router.pathname,
   )
 
-  const quote = cmsData?.quote?.trim() || HERO_DEFAULTS.quote
-  const headingLead = cmsData?.headingLead?.trim() || HERO_DEFAULTS.headingLead
-  const markImage = cmsData?.markImage?.trim() || HERO_DEFAULTS.markImage
-  const markAlt = cmsData?.markAlt?.trim() || HERO_DEFAULTS.markAlt
-  const videoLabel = cmsData?.videoLabel?.trim() || HERO_DEFAULTS.videoLabel
-  const videoTitle = cmsData?.videoTitle?.trim() || HERO_DEFAULTS.videoTitle
-  const ctaLabel = cmsData?.ctaLabel?.trim() || 'Meet Vineet Nayar'
+  const data = (cmsData || {}) as Record<string, unknown>
+  const quote = cmsPick(data, 'quote', HERO_DEFAULTS.quote)
+  const headingLead = cmsPick(data, 'headingLead', HERO_DEFAULTS.headingLead)
+  const markImage = cmsPick(data, 'markImage', HERO_DEFAULTS.markImage)
+  const markAlt = cmsPick(data, 'markAlt', HERO_DEFAULTS.markAlt)
+  const videoLabel = cmsPick(data, 'videoLabel', HERO_DEFAULTS.videoLabel)
+  const videoTitle = cmsPick(data, 'videoTitle', HERO_DEFAULTS.videoTitle)
+  const ctaLabel = cmsPick(data, 'ctaLabel', 'Meet Vineet Nayar')
+  const showHeading = hasCmsText(headingLead) || Boolean(markImage)
   const customButtons = Array.isArray(cmsData?.buttons) ? readButtons(cmsData?.buttons) : null
   // Show by default (featured video). Explicit admin "Show video" off only hides when an ID was set.
   const configuredId = parseYoutubeId(cmsData?.youtubeId)
@@ -63,20 +66,30 @@ export function Hero({ cmsData }: { cmsData?: HeroCmsData } = {}) {
     <section className={`hero${entered ? ' hero-enter' : ''}`} data-hero>
       <div className="hero-content">
         <div className="hero-main">
-          <h1 className="display">
-            <span className="hero-line">
-              <b>{headingLead}</b>
-            </span>
-            <span className="hero-line">
-              <b>
-                <span className="hero-mark-wrap">
-                  <img className="hero-mark" src={markImage} alt={markAlt} />
+          {showHeading ? (
+            <h1 className="display">
+              {headingLead ? (
+                <span className="hero-line">
+                  <b data-cms-path="headingLead">{headingLead}</b>
                 </span>
-              </b>
-            </span>
-          </h1>
+              ) : null}
+              {markImage ? (
+                <span className="hero-line">
+                  <b>
+                    <span className="hero-mark-wrap">
+                      <img className="hero-mark" src={markImage} alt={markAlt} data-cms-path="markImage" />
+                    </span>
+                  </b>
+                </span>
+              ) : null}
+            </h1>
+          ) : null}
 
-          <p className="hero-quote">{quote}</p>
+          {quote ? (
+            <p className="hero-quote" data-cms-path="quote">
+              {quote}
+            </p>
+          ) : null}
         </div>
 
         <div className="hero-actions">

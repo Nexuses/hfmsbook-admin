@@ -5,6 +5,7 @@ import {
   type Testimonial,
   type TestimonialRow,
 } from '../../data/testimonials'
+import { cmsHeadingPick, hasCmsText } from '../../lib/cms/cmsText'
 import { revealDelay, revealStagger } from '../../utils/reveal'
 
 function TestimonialCard({ item }: { item: Testimonial }) {
@@ -97,11 +98,13 @@ type TestimonialsCmsData = {
 }
 
 export function Testimonials({ cmsData }: { cmsData?: TestimonialsCmsData } = {}) {
+  const headingData = (cmsData?.heading || {}) as Record<string, unknown>
   const heading = {
-    titleLead: cmsData?.heading?.titleLead || TESTIMONIALS_HEADING.titleLead,
-    titleHighlight: cmsData?.heading?.titleHighlight || TESTIMONIALS_HEADING.titleHighlight,
-    lede: cmsData?.heading?.lede || TESTIMONIALS_HEADING.lede,
+    titleLead: cmsHeadingPick(headingData, 'titleLead', TESTIMONIALS_HEADING.titleLead),
+    titleHighlight: cmsHeadingPick(headingData, 'titleHighlight', TESTIMONIALS_HEADING.titleHighlight),
+    lede: cmsHeadingPick(headingData, 'lede', TESTIMONIALS_HEADING.lede),
   }
+  const showTitle = hasCmsText(heading.titleLead, heading.titleHighlight)
   const rows = Array.isArray(cmsData?.rows) ? cmsData.rows : TESTIMONIAL_ROWS
 
   return (
@@ -110,13 +113,25 @@ export function Testimonials({ cmsData }: { cmsData?: TestimonialsCmsData } = {}
       <span className="tm-glow tm-glow--right" aria-hidden="true" />
 
       <div className="tm-head">
-        <h2 className="display reveal reveal-from-bottom">
-          <span className="heading-lead">{heading.titleLead}</span>
-          <span className="hand-highlight">{heading.titleHighlight}</span>
-        </h2>
-        <p className="lede reveal reveal-from-bottom" style={revealDelay(80)}>
-          {heading.lede}
-        </p>
+        {showTitle ? (
+          <h2 className="display reveal reveal-from-bottom">
+            {heading.titleLead ? (
+              <span className="heading-lead" data-cms-path="heading.titleLead">
+                {heading.titleLead}
+              </span>
+            ) : null}
+            {heading.titleHighlight ? (
+              <span className="hand-highlight" data-cms-path="heading.titleHighlight">
+                {heading.titleHighlight}
+              </span>
+            ) : null}
+          </h2>
+        ) : null}
+        {heading.lede ? (
+          <p className="lede reveal reveal-from-bottom" style={revealDelay(80)} data-cms-path="heading.lede">
+            {heading.lede}
+          </p>
+        ) : null}
       </div>
 
       <div className="tm-rows">

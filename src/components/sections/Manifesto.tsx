@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { cmsPick, hasCmsText } from '../../lib/cms/cmsText'
 import { MANIFESTO_LINES } from '../../data/manifesto'
 
 export type ManifestoCmsData = {
@@ -14,24 +15,40 @@ export type ManifestoCmsData = {
 
 export function Manifesto({ cmsData }: { cmsData?: ManifestoCmsData } = {}) {
   const [activeIndex, setActiveIndex] = useState(0)
-  const eyebrow = cmsData?.eyebrow?.trim() || 'This is not a book launch'
-  const titleLead = cmsData?.titleLead?.trim() || 'What we refuse to give up'
-  const titleHighlight = cmsData?.titleHighlight?.trim() || 'in the age of AI.'
+  const data = (cmsData || {}) as Record<string, unknown>
+  const eyebrow = cmsPick(data, 'eyebrow', 'This is not a book launch')
+  const titleLead = cmsPick(data, 'titleLead', 'What we refuse to give up')
+  const titleHighlight = cmsPick(data, 'titleHighlight', 'in the age of AI.')
   const lines = Array.isArray(cmsData?.lines)
     ? cmsData.lines.map((line) => ({
         title: line.title || '',
         subtitle: line.subtitle || '',
       }))
     : MANIFESTO_LINES
+  const showTitle = hasCmsText(titleLead, titleHighlight)
 
   return (
     <section className="section manifesto" id="manifesto">
       <div className="wrap manifesto-wrap">
-        <p className="eyebrow reveal">{eyebrow}</p>
-        <h2 className="display reveal manifesto-title">
-          <span className="heading-lead">{titleLead}</span>
-          <span className="hand-highlight">{titleHighlight}</span>
-        </h2>
+        {eyebrow ? (
+          <p className="eyebrow reveal" data-cms-path="eyebrow">
+            {eyebrow}
+          </p>
+        ) : null}
+        {showTitle ? (
+          <h2 className="display reveal manifesto-title">
+            {titleLead ? (
+              <span className="heading-lead" data-cms-path="titleLead">
+                {titleLead}
+              </span>
+            ) : null}
+            {titleHighlight ? (
+              <span className="hand-highlight" data-cms-path="titleHighlight">
+                {titleHighlight}
+              </span>
+            ) : null}
+          </h2>
+        ) : null}
         <div className="manifesto-lines" data-manifesto>
           {lines.map((line, index) => (
             <button
@@ -41,8 +58,8 @@ export function Manifesto({ cmsData }: { cmsData?: ManifestoCmsData } = {}) {
               onMouseEnter={() => setActiveIndex(index)}
               onFocus={() => setActiveIndex(index)}
             >
-              <h4>{line.title}</h4>
-              <em>{line.subtitle}</em>
+              <h4 data-cms-path={`lines.${index}.title`}>{line.title}</h4>
+              <em data-cms-path={`lines.${index}.subtitle`}>{line.subtitle}</em>
             </button>
           ))}
         </div>

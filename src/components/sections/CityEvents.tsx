@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CITY_EVENTS, CITY_EVENTS_HEADING, type CityEvent } from '../../data/cityEvents'
 import { FEATURES } from '../../data/site'
 import { useModal } from '../../context/ModalContext'
+import { cmsHeadingPick, hasCmsText } from '../../lib/cms/cmsText'
 import { revealDelay } from '../../utils/reveal'
 
 const SCROLL_IDLE_MS = 150
@@ -21,12 +22,14 @@ export type CityEventsCmsData = {
 export function CityEvents({ cmsData }: { cmsData?: CityEventsCmsData } = {}) {
   const { openJoin } = useModal()
   const [activeIndex, setActiveIndex] = useState(0)
+  const headingData = (cmsData?.heading || {}) as Record<string, unknown>
   const heading = {
-    titleLead: cmsData?.heading?.titleLead || CITY_EVENTS_HEADING.titleLead,
-    titleHighlight: cmsData?.heading?.titleHighlight || CITY_EVENTS_HEADING.titleHighlight,
-    lede: cmsData?.heading?.lede || CITY_EVENTS_HEADING.lede,
-    ledeMore: cmsData?.heading?.ledeMore || CITY_EVENTS_HEADING.ledeMore,
+    titleLead: cmsHeadingPick(headingData, 'titleLead', CITY_EVENTS_HEADING.titleLead),
+    titleHighlight: cmsHeadingPick(headingData, 'titleHighlight', CITY_EVENTS_HEADING.titleHighlight),
+    lede: cmsHeadingPick(headingData, 'lede', CITY_EVENTS_HEADING.lede),
+    ledeMore: cmsHeadingPick(headingData, 'ledeMore', CITY_EVENTS_HEADING.ledeMore),
   }
+  const showTitle = hasCmsText(heading.titleLead, heading.titleHighlight)
   const events = Array.isArray(cmsData?.events) ? cmsData.events : CITY_EVENTS
   const isScrollingRef = useRef(false)
   const scrollTimerRef = useRef<number | undefined>(undefined)
@@ -101,15 +104,27 @@ export function CityEvents({ cmsData }: { cmsData?: CityEventsCmsData } = {}) {
     <section className="ev-section post-scroll-reveal" id="cities-events">
       <div className="ev-inner">
         <div className="ev-head">
-          <h2 className="display reveal reveal-from-bottom">
-            {heading.titleLead}
-            <span className="hand-highlight">{heading.titleHighlight}</span>
-          </h2>
-          <p className="lede ev-head-lede reveal reveal-from-bottom" style={revealDelay(40)}>
-            {heading.lede}
-            <br />
-            {heading.ledeMore}
-          </p>
+          {showTitle ? (
+            <h2 className="display reveal reveal-from-bottom">
+              {heading.titleLead ? (
+                <span className="heading-lead" data-cms-path="heading.titleLead">
+                  {heading.titleLead}
+                </span>
+              ) : null}
+              {heading.titleHighlight ? (
+                <span className="hand-highlight" data-cms-path="heading.titleHighlight">
+                  {heading.titleHighlight}
+                </span>
+              ) : null}
+            </h2>
+          ) : null}
+          {hasCmsText(heading.lede, heading.ledeMore) ? (
+            <p className="lede ev-head-lede reveal reveal-from-bottom" style={revealDelay(40)}>
+              {heading.lede ? <span data-cms-path="heading.lede">{heading.lede}</span> : null}
+              {heading.lede && heading.ledeMore ? <br /> : null}
+              {heading.ledeMore ? <span data-cms-path="heading.ledeMore">{heading.ledeMore}</span> : null}
+            </p>
+          ) : null}
         </div>
 
         <div className="ev-grid reveal reveal-from-bottom" id="evGrid" style={revealDelay(30)}>

@@ -162,6 +162,18 @@ function decorate(root: HTMLElement, block: CmsBlock) {
     })
   })
 
+  // Explicit path marks from components — works even when text was cleared or doesn't
+  // match 1:1 (split headings, empty strings intended as "removed").
+  root.querySelectorAll<HTMLElement>('[data-cms-path]').forEach((el) => {
+    if (el.closest(`[${TOOL}]`) || el.closest('[data-vrich]')) return
+    if (el === document.activeElement) return
+    const path = el.getAttribute('data-cms-path') || ''
+    if (!path) return
+    el.setAttribute('data-vpath', path)
+    el.setAttribute('contenteditable', 'true')
+    el.setAttribute('spellcheck', 'false')
+  })
+
   // Images, posters, backgrounds and links: match their URL to a data string.
   const leaves = collectStringLeaves(data)
   const pathFor = (value: string | null) => {

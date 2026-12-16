@@ -335,12 +335,21 @@ export function AuthorNote({ data }: { data: AudiobookData['note'] }) {
     )
   }
 
-  const heading = (
-    <h2 className="ab-note-heading">
-      {data.headingBefore}
-      {data.headingHighlight ? <span className="hand-highlight">{data.headingHighlight}</span> : null}
-    </h2>
-  )
+  const heading =
+    data.headingBefore?.trim() || data.headingHighlight?.trim() ? (
+      <h2 className="ab-note-heading">
+        {data.headingBefore?.trim() ? (
+          <span className="heading-lead" data-cms-path="headingBefore">
+            {data.headingBefore}
+          </span>
+        ) : null}
+        {data.headingHighlight?.trim() ? (
+          <span className="hand-highlight" data-cms-path="headingHighlight">
+            {data.headingHighlight}
+          </span>
+        ) : null}
+      </h2>
+    ) : null
 
   const bodyFull = (
     <>
