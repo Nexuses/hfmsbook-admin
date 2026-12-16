@@ -9,6 +9,7 @@ const NAV = [
   { href: '/admin/dashboard', label: 'Dashboard', exact: true },
   { href: '/admin/pages', label: 'Pages' },
   { href: '/admin/submissions', label: 'Submissions' },
+  { href: '/admin/wall', label: 'The Wall' },
   { href: '/admin/media', label: 'Media' },
   { href: '/admin/settings', label: 'Menus' },
 ]

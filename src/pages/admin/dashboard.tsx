@@ -133,6 +133,9 @@ export default function AdminDashboardPage({
             <Link href="/admin/submissions" className="cms-ghost-btn">
               Form submissions
             </Link>
+            <Link href="/admin/wall" className="cms-ghost-btn">
+              The Wall notes
+            </Link>
             <Link href="/admin/media" className="cms-ghost-btn">
               Media library
             </Link>
