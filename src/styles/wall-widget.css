@@ -107,7 +107,7 @@
 .hf-wall-widget .whiteboard {
   position: relative;
   width: 100%;
-  min-height: 780px;
+  min-height: 860px;
   margin: 30px auto 26px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);

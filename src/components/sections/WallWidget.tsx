@@ -116,11 +116,14 @@ export function WallWidget({ cmsData }: { cmsData?: WallCmsData } = {}) {
 
         if (cancelled) return
 
-        const dbNotes = data.submissions.map((submission) =>
-          createWallNoteFromDb(submission.id, submission.word, submission.name),
-        )
+        // Cap visible notes so the board stays readable; count still reflects all submissions.
+        const MAX_VISIBLE = 28
+        const seeds = createSeedNotes()
+        const dbNotes = data.submissions
+          .slice(0, Math.max(0, MAX_VISIBLE - seeds.length))
+          .map((submission) => createWallNoteFromDb(submission.id, submission.word, submission.name))
 
-        setNotes(scatterWallNotes([...dbNotes, ...createSeedNotes()]))
+        setNotes(scatterWallNotes([...dbNotes, ...seeds]))
         setCount(WALL_SEED.length + data.total)
       } catch {
         // Keep seed notes if the API is unavailable.
