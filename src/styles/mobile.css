@@ -571,12 +571,18 @@
     height: 1.35em;
   }
 
+  main .city-card-img .city-card-name.hand-highlight,
   main .city-card-img-overlay .city-card-name.hand-highlight {
     display: inline-block !important;
     width: max-content !important;
     max-width: calc(100% - 24px) !important;
+    left: 50% !important;
+    top: 50% !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
   }
 
+  main .city-card-img .city-card-name.hand-highlight::before,
   main .city-card-img-overlay .city-card-name.hand-highlight::before {
     left: 50% !important;
     top: 50% !important;
