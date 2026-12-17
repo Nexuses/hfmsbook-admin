@@ -18,9 +18,9 @@ export interface City {
 }
 
 export const CITIES_HEADING = {
-  titleLead: 'Meet Vineet Nayar in your city',
-  titleHighlight: 'to join the movement',
-  subtitle: 'No Entry Fee. Invitation Only.',
+  titleLead: 'Six Cities, One Conversation',
+  titleHighlight: 'The Humans First Tour',
+  subtitle: '',
 } as const
 
 export function getEventDayOfWeek(isoDate: string): string {

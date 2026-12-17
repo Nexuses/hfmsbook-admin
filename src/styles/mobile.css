@@ -315,24 +315,26 @@
     overflow-x: clip;
   }
 
+  /* Dense hero: do not force a full viewport of empty space on phones. */
   .hero {
-    min-height: 100svh;
-    min-height: 100dvh;
+    min-height: 0;
+    height: auto;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    justify-content: stretch;
+    justify-content: flex-start;
     overflow: visible;
-    padding-top: calc(var(--header) + 12px);
-    padding-bottom: max(24px, env(safe-area-inset-bottom, 24px));
+    padding-top: calc(var(--header) + 20px);
+    padding-bottom: clamp(28px, 5vw, 40px);
   }
 
   .hero-content {
     width: 100%;
-    flex: 1;
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
+    gap: 18px;
     min-height: 0;
     opacity: 1;
     visibility: visible;
@@ -340,19 +342,23 @@
 
   .hero-main {
     display: flex;
-    flex: 0;
+    flex: 0 0 auto;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
     width: 100%;
     min-height: 0;
     text-align: center;
   }
 
+  .hero-quote {
+    margin-top: 14px;
+  }
+
   .hero-actions {
     flex-shrink: 0;
     margin-top: 0;
-    padding-top: clamp(16px, 3vh, 24px);
+    padding-top: 8px;
     width: 100%;
     justify-content: center;
   }
@@ -565,12 +571,18 @@
     height: 1.35em;
   }
 
+  main .city-card-img .city-card-name.hand-highlight,
   main .city-card-img-overlay .city-card-name.hand-highlight {
     display: inline-block !important;
     width: max-content !important;
     max-width: calc(100% - 24px) !important;
+    left: 50% !important;
+    top: 50% !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
   }
 
+  main .city-card-img .city-card-name.hand-highlight::before,
   main .city-card-img-overlay .city-card-name.hand-highlight::before {
     left: 50% !important;
     top: 50% !important;
@@ -788,9 +800,290 @@
     justify-content: center;
     width: 100%;
   }
+
+  /* --------------------------------------------------------------------------
+     Global densify — cut excess vertical whitespace on phones/tablets only.
+     Desktop rules above 820px are untouched.
+     -------------------------------------------------------------------------- */
+  :root {
+    --gutter: 18px;
+  }
+
+  .section,
+  .movement,
+  .video-section,
+  .conversation,
+  .sparks,
+  .truth,
+  .experience {
+    padding-top: clamp(40px, 8vw, 56px);
+    padding-bottom: clamp(40px, 8vw, 56px);
+  }
+
+  .cities-section {
+    padding-top: clamp(36px, 7vw, 52px);
+    padding-bottom: clamp(20px, 4vw, 32px);
+  }
+
+  .cities-head {
+    margin-bottom: clamp(18px, 4vw, 28px);
+  }
+
+  .cities-head-note {
+    margin-top: 14px;
+  }
+
+  .city-cards {
+    gap: 16px;
+  }
+
+  .ev-section {
+    padding: clamp(32px, 6vw, 48px) 0;
+  }
+
+  .ev-head {
+    margin-bottom: clamp(24px, 5vw, 36px);
+  }
+
+  .ev-head-lede {
+    margin-top: 14px;
+  }
+
+  .mosaic-section {
+    padding-top: calc(var(--header) + clamp(24px, 5vw, 40px));
+  }
+
+  .mosaic-heading {
+    padding-bottom: clamp(22px, 4vw, 32px);
+  }
+
+  .tm-section,
+  .testimonials-section {
+    padding-top: clamp(36px, 7vw, 52px);
+    padding-bottom: clamp(32px, 6vw, 48px);
+  }
+
+  .tm-head,
+  .testimonials-head {
+    margin-bottom: clamp(20px, 4vw, 28px);
+  }
+
+  .ah-hero {
+    padding-bottom: clamp(16px, 3vw, 24px);
+  }
+
+  .ah-hero-grid {
+    padding-top: clamp(40px, 7vw, 64px);
+    gap: 20px;
+  }
+
+  .ah-left {
+    padding-bottom: clamp(20px, 4vw, 28px);
+  }
+
+  .ah-cred-bar {
+    margin-top: clamp(-72px, -14vw, -56px);
+    margin-bottom: clamp(20px, 4vw, 28px);
+  }
+
+  .promise {
+    padding: clamp(48px, 10vw, 72px) var(--gutter);
+  }
+
+  .footer {
+    padding: clamp(40px, 8vw, 56px) 0 28px;
+  }
+
+  .footer-grid {
+    gap: 28px;
+  }
+
+  .footer-graphic {
+    margin-top: clamp(24px, 5vw, 36px);
+  }
+
+  /* Hero video: static full-width card on phones — no sticky pin / empty stage. */
+  .hvx,
+  .hvx.is-static {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 4px var(--gutter, 20px) 20px !important;
+    background: transparent !important;
+  }
+
+  .hvx .hvx-stage,
+  .hvx.is-static .hvx-stage {
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    contain: none !important;
+    background: transparent !important;
+  }
+
+  .hvx .hvx-media,
+  .hvx.is-static .hvx-media {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    aspect-ratio: 16 / 9;
+    transform: none !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16) !important;
+  }
+
+  .hvx .hvx-player iframe,
+  .hvx.is-static .hvx-player iframe {
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .hvx-label,
+  .hvx-sound {
+    display: none !important;
+  }
+
+  /* Book track: kill the desktop 860vh scroll runway on phones. */
+  .hf-book-anim .hf-track {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  /* Book section: collapse empty copy area under the tap hint. */
+  .hf-book-anim .hf-copy:not(:has(.hf-panel.active)) {
+    display: none !important;
+    height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .hf-book-anim .hf-copy {
+    padding-top: 12px !important;
+    padding-bottom: 8px !important;
+  }
+
+  .hf-book-anim .hf-stage,
+  .hf-book-anim .hf-stage.is-pinned,
+  .hf-book-anim .hf-stage.is-ended,
+  .hf-book-anim .hf-stage.is-passed {
+    padding-bottom: 8px !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  .hf-book-anim .hf-visual {
+    margin-bottom: 0 !important;
+  }
+
+  .hf-book-anim .hf-book-tap-badge {
+    margin-bottom: 0 !important;
+  }
+
+  /* Paris / event recap embeds: force iframe to fill the 16:9 frame. */
+  .event-recap-video-frame {
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    overflow: hidden !important;
+  }
+
+  .event-recap-video-frame iframe {
+    position: absolute !important;
+    inset: 0 !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    border: 0 !important;
+  }
+
+  /* Generic CMS / frontend sections */
+  .cms-frontend-cards,
+  .cms-frontend-cta,
+  .cms-frontend-embed,
+  .cms-frontend-richtext {
+    padding-block: clamp(28px, 6vw, 40px);
+  }
+
+  .hf-wall-widget {
+    padding: clamp(32px, 6vw, 48px) 0 clamp(28px, 5vw, 40px);
+  }
+
+  .whiteboard {
+    min-height: 420px;
+  }
+
+  .card {
+    min-height: 0;
+  }
+
+  .video-card,
+  .video-card.featured,
+  .video-card:not(.featured) {
+    min-height: clamp(200px, 54vw, 300px);
+  }
+
+  .manifesto-line {
+    padding: 14px 0;
+  }
+
+  .event-recap-section {
+    padding: 24px 0 40px;
+  }
+
+  .event-recap-hero {
+    padding-bottom: 24px;
+  }
 }
 
 @media (max-width: 720px) {
+  /* Override styles.css phone hero — no full-screen empty band. */
+  .hero {
+    min-height: 0 !important;
+    height: auto;
+    padding-top: calc(var(--header) + 16px);
+    padding-bottom: 12px;
+  }
+
+  .hero-content {
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    gap: 14px;
+  }
+
+  .hero-main {
+    flex: 0 0 auto;
+  }
+
+  .hero-quote {
+    margin-top: 12px;
+  }
+
+  .hero-actions {
+    padding-top: 4px;
+  }
+
+  .hero h1 {
+    font-size: clamp(44px, 14vw, 68px);
+    line-height: 0.92;
+  }
+
+  .hero-mark {
+    width: min(86vw, 320px);
+    max-height: 28vh;
+  }
+
   /* nav: logo centered + hamburger */
   .nav {
     grid-template-columns: 44px 1fr 44px;
@@ -814,6 +1107,30 @@
     display: flex;
     grid-column: 3;
     justify-self: end;
+  }
+
+  .section,
+  .movement,
+  .video-section {
+    padding-top: clamp(32px, 7vw, 48px);
+    padding-bottom: clamp(32px, 7vw, 48px);
+  }
+
+  .cities-section {
+    padding-top: 32px;
+    padding-bottom: 18px;
+  }
+
+  .city-cards {
+    gap: 14px;
+  }
+
+  .whiteboard {
+    min-height: 360px;
+  }
+
+  .footer-links {
+    gap: 20px;
   }
 
   /* cities: stack name above date */
