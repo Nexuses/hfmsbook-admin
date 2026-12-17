@@ -29,6 +29,19 @@ export function CitiesPerspectiveGallery({ cities }: CitiesPerspectiveGalleryPro
 
   const clamp = useCallback((n: number) => Math.max(0, Math.min(count - 1, n)), [count])
 
+  /** Shortest signed distance around the ring so cover-flow can wrap forever. */
+  const loopOffset = useCallback(
+    (index: number, from: number) => {
+      if (count < 1) return 0
+      let offset = index - from
+      const half = count / 2
+      if (offset > half) offset -= count
+      if (offset < -half) offset += count
+      return offset
+    },
+    [count],
+  )
+
   const goTo = useCallback(
     (index: number) => {
       setActive(clamp(index))
@@ -37,11 +50,11 @@ export function CitiesPerspectiveGallery({ cities }: CitiesPerspectiveGalleryPro
   )
 
   const goNext = useCallback(() => {
-    setActive((current) => (current >= count - 1 ? 0 : current + 1))
+    setActive((current) => (count < 1 ? 0 : (current + 1) % count))
   }, [count])
 
   const goPrev = useCallback(() => {
-    setActive((current) => (current <= 0 ? count - 1 : current - 1))
+    setActive((current) => (count < 1 ? 0 : (current - 1 + count) % count))
   }, [count])
 
   // When the section first enters the viewport, land on the 3rd card.
@@ -129,7 +142,7 @@ export function CitiesPerspectiveGallery({ cities }: CitiesPerspectiveGalleryPro
         }}
       >
         {cities.map((city, index) => {
-          const offset = index - active
+          const offset = loopOffset(index, active)
           const abs = Math.abs(offset)
           const recap = getEventRecapByCity(city.city)
           const rotateY = Math.max(-1, Math.min(1, -offset)) * Math.min(abs, 1.2) * 34
