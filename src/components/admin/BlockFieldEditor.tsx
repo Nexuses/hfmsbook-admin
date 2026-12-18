@@ -232,7 +232,10 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
           cardImage: text(city.cardImage),
           registerUrl: text(city.registerUrl),
           comingSoon: Boolean(city.comingSoon),
-          completed: city.completed,
+          completed:
+            city.completed && typeof city.completed === 'object'
+              ? (city.completed as { headline?: string; note?: string })
+              : undefined,
         }
       })
 
@@ -301,6 +304,24 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
                     type="checkbox"
                     checked={item.comingSoon}
                     onChange={(e) => update({ ...item, comingSoon: e.target.checked })}
+                  />
+                </Field>
+                <Field label="Recap line">
+                  <input
+                    value={item.completed?.headline || ''}
+                    placeholder="Relive the Moment"
+                    onChange={(e) => {
+                      const headline = e.target.value
+                      update({
+                        ...item,
+                        completed: headline
+                          ? {
+                              headline,
+                              note: item.completed?.note || 'Registration for this city has been closed.',
+                            }
+                          : undefined,
+                      })
+                    }}
                   />
                 </Field>
                 <button

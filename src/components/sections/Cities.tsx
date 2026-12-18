@@ -1,6 +1,6 @@
 import {
   CITIES_HEADING,
-  ORDERED_CITIES,
+  resolveCities,
   type City,
 } from '../../data/cities'
 import { cmsHeadingPick, hasCmsText } from '../../lib/cms/cmsText'
@@ -37,7 +37,7 @@ export function Cities({ cmsData }: { cmsData?: CitiesCmsData } = {}) {
   const titleHighlight = resolveCitiesHeadingField(headingData, 'titleHighlight')
   const subtitle = resolveCitiesHeadingField(headingData, 'subtitle')
   const showTitle = hasCmsText(titleLead, titleHighlight)
-  const cities = Array.isArray(cmsData?.cities) ? cmsData.cities : ORDERED_CITIES
+  const cities = resolveCities(cmsData?.cities)
 
   return (
     <section className="section cities-section post-scroll-reveal" id="cities-cards">

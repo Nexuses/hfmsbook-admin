@@ -149,9 +149,11 @@
 }
 
 .city-gallery-name {
+  position: relative;
   display: inline-block;
   max-width: 100%;
   margin: 0 0 2px;
+  padding: 0.08em 0.28em 0.12em;
   font-family: "Caveat", cursive;
   font-size: clamp(34px, 4vw, 44px);
   font-weight: 400;
@@ -159,7 +161,14 @@
   letter-spacing: var(--hand-letter-spacing);
   color: #000;
   white-space: nowrap;
+  z-index: 1;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+}
+
+.city-gallery-name.hand-highlight {
+  display: inline-block !important;
+  width: fit-content !important;
+  max-width: 100%;
 }
 
 .city-gallery-name.hand-highlight::before {
@@ -167,8 +176,8 @@
   top: 50%;
   right: auto;
   bottom: auto;
-  width: 118%;
-  height: 105%;
+  width: calc(100% + 0.45em);
+  height: 1.02em;
   transform: translate(-50%, -50%);
   background-size: 100% 100%;
 }
@@ -183,17 +192,17 @@
   align-items: center;
   justify-content: center;
   max-width: 100%;
-  padding: 7px 12px 8px;
-  border-radius: 999px;
-  background: var(--yellow);
-  color: #000;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
   font-family: var(--font);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 700;
   line-height: 1.2;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   text-wrap: balance;
-  box-shadow: 0 10px 22px -12px rgba(180, 150, 10, 0.8);
+  box-shadow: none;
 }
 
 .city-gallery-date {
