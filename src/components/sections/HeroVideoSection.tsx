@@ -27,11 +27,16 @@ export function HeroVideoSection({ youtubeId, label, title }: Props) {
   const [full, setFull] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [reduced, setReduced] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
+  const [mobileStarted, setMobileStarted] = useState(false)
 
   useEffect(() => {
     const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     const mobileQuery = window.matchMedia('(max-width: 820px)')
-    const sync = () => setReduced(reduceQuery.matches || mobileQuery.matches)
+    const sync = () => {
+      setReduced(reduceQuery.matches || mobileQuery.matches)
+      setIsMobile(mobileQuery.matches)
+    }
     const frame = requestAnimationFrame(sync)
     reduceQuery.addEventListener('change', sync)
     mobileQuery.addEventListener('change', sync)
@@ -41,6 +46,23 @@ export function HeroVideoSection({ youtubeId, label, title }: Props) {
       mobileQuery.removeEventListener('change', sync)
     }
   }, [])
+
+  // Desktop scroll sizing writes inline width/height/transform. Clear those on phones so the
+  // static 16:9 card is not left with the animation's leftover measurements.
+  useEffect(() => {
+    if (!isMobile) return
+    const section = sectionRef.current
+    const media = mediaRef.current
+    if (section) section.style.height = ''
+    if (!media) return
+    media.style.width = ''
+    media.style.height = ''
+    media.style.top = ''
+    media.style.transform = ''
+    media.style.transformOrigin = ''
+    media.style.borderRadius = ''
+    media.style.boxShadow = ''
+  }, [isMobile, reduced])
 
   useEffect(() => {
     const section = sectionRef.current
@@ -260,6 +282,67 @@ export function HeroVideoSection({ youtubeId, label, title }: Props) {
     }
   }, [youtubeId, reduced])
 
+  useEffect(() => {
+    const host = hostRef.current
+    if (!host || !isMobile || !mobileStarted) return
+    let cancelled = false
+    let player: YtPlayer | null = null
+    const mount = document.createElement('div')
+    host.appendChild(mount)
+
+    loadYoutubeApi()
+      .then((YT) => {
+        if (cancelled) return
+        player = new YT.Player(mount, {
+          videoId: youtubeId,
+          playerVars: {
+            autoplay: 1,
+            mute: 0,
+            controls: 1,
+            playsinline: 1,
+            rel: 0,
+            modestbranding: 1,
+            iv_load_policy: 3,
+            cc_load_policy: 0,
+            fs: 0,
+            origin: window.location.origin,
+          },
+          events: {
+            onReady: (event) => {
+              playerRef.current = event.target
+              event.target.unMute()
+              event.target.setVolume(100)
+              event.target.playVideo()
+            },
+            onStateChange: (event) => {
+              if (event.data === YT.PlayerState.PLAYING) setPlaying(true)
+              else if ([2, 5].includes(event.data)) setPlaying(false)
+              if (event.data === YT.PlayerState.ENDED) {
+                event.target.seekTo(0, true)
+                event.target.playVideo()
+              }
+            },
+          },
+        })
+      })
+      .catch(() => {})
+
+    return () => {
+      cancelled = true
+      playerRef.current = null
+      try {
+        player?.destroy()
+      } catch {
+        // Player may still be loading.
+      }
+      mount.remove()
+    }
+  }, [youtubeId, isMobile, mobileStarted])
+
+  function startMobileVideo() {
+    setMobileStarted(true)
+  }
+
   function toggleSound() {
     const next = !mutedRef.current
     mutedRef.current = next
@@ -283,7 +366,7 @@ export function HeroVideoSection({ youtubeId, label, title }: Props) {
       id="hero-video"
     >
       <div ref={stageRef} className="hvx-stage">
-        <div ref={mediaRef} className={`hvx-media${playing ? ' is-playing' : ''}`}>
+        <div ref={mediaRef} className={`hvx-media${playing || mobileStarted ? ' is-playing' : ''}`}>
           <img
             className="hvx-thumb"
             src={`https://img.youtube.com/vi/${youtubeId}/maxresdefault.jpg`}
@@ -296,7 +379,21 @@ export function HeroVideoSection({ youtubeId, label, title }: Props) {
             }}
           />
           <div ref={hostRef} className="hvx-player" aria-hidden="true" />
-          {reduced ? (
+          {isMobile && !mobileStarted ? (
+            <button
+              type="button"
+              className="hvx-play"
+              onClick={startMobileVideo}
+              aria-label={`Play ${title}`}
+            >
+              <span className="hvx-play-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5.5v13l11-6.5z" />
+                </svg>
+              </span>
+            </button>
+          ) : null}
+          {reduced && !isMobile ? (
             <button
               type="button"
               className="hvx-hit"
