@@ -2,26 +2,32 @@ import { buildDefaultLitFestsData } from '@/data/litFests'
 import type { CmsBlock } from './types'
 
 /**
- * Saved homepage layouts predate the literature festival blocks. When a layout has neither,
- * insert them just above the World Tour (cityEvents) block. Used by the public homepage and the
- * admin page editor so both see the same blocks; saving the page stores them in the layout.
+ * Homepage layouts used to ship both lit-fest design options (A stacked + B tickets).
+ * Keep a single section: prefer stacked cards (A). Drop B when both are present, and
+ * inject A above World Tour when neither exists.
  */
 export function withLitFests(layout: CmsBlock[]): CmsBlock[] {
-  if (layout.some((b) => b.blockType === 'litFestsA' || b.blockType === 'litFestsB')) return layout
+  const hasA = layout.some((b) => b.blockType === 'litFestsA' && b.enabled !== false)
+  const hasB = layout.some((b) => b.blockType === 'litFestsB' && b.enabled !== false)
+
+  // Already has the preferred variant — strip the ticket-row duplicate if present.
+  if (hasA) {
+    return hasB ? layout.filter((b) => b.blockType !== 'litFestsB') : layout
+  }
+
+  // Only B exists — keep it (admin may have chosen that layout).
+  if (hasB) return layout
+
   const at = layout.findIndex((b) => b.blockType === 'cityEvents')
   if (at < 0) return layout
-  const data = buildDefaultLitFestsData() as unknown as Record<string, unknown>
-  const make = (blockType: 'litFestsA' | 'litFestsB', label: string): CmsBlock => ({
-    id: `auto_${blockType}`,
-    blockType,
-    label,
+
+  const block: CmsBlock = {
+    id: 'auto_litFestsA',
+    blockType: 'litFestsA',
+    label: 'Literature festivals (stacked cards)',
     enabled: true,
-    data: structuredClone(data),
-  })
-  return [
-    ...layout.slice(0, at),
-    make('litFestsA', 'Literature festivals (stacked cards)'),
-    make('litFestsB', 'Literature festivals (ticket rows)'),
-    ...layout.slice(at),
-  ]
+    data: structuredClone(buildDefaultLitFestsData()) as unknown as Record<string, unknown>,
+  }
+
+  return [...layout.slice(0, at), block, ...layout.slice(at)]
 }

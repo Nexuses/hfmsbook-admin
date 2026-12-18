@@ -2,7 +2,7 @@ import { CmsPageRenderer } from '@/components/cms/BlockRenderer'
 import { BookAnimation } from '@/components/sections/BookAnimation'
 import { Cities } from '@/components/sections/Cities'
 import { CityEvents } from '@/components/sections/CityEvents'
-import { LitFestsA, LitFestsB } from '@/components/sections/LitFests'
+import { LitFestsA } from '@/components/sections/LitFests'
 import { Hero } from '@/components/sections/Hero'
 import { Manifesto } from '@/components/sections/Manifesto'
 import { Mosaic } from '@/components/sections/Mosaic'
@@ -34,7 +34,6 @@ function StaticHomeFallback() {
       {FEATURES.experience && <Experience />}
       <Cities />
       <LitFestsA />
-      <LitFestsB />
       <CityEvents />
       <AuthorHero />
       <Mosaic />

@@ -48,7 +48,6 @@ function homepageLayout(): CmsBlock[] {
     }),
   )
   layout.push(createBlock('litFestsA', { data: buildDefaultLitFestsData() }))
-  layout.push(createBlock('litFestsB', { data: buildDefaultLitFestsData() }))
   layout.push(createBlock('cityEvents', { data: buildDefaultCityEventsData() }))
   layout.push(createBlock('authorHero', { data: buildDefaultAuthorHeroData() }))
   layout.push(createBlock('mosaic', { data: buildDefaultMosaicData() }))

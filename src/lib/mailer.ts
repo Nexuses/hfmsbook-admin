@@ -106,6 +106,42 @@ export function assertAudiobookMailReady(): void {
   }
 }
 
+export async function sendCommunityOtpEmail(input: {
+  to: string
+  code: string
+  purpose: 'signup' | 'login'
+}) {
+  getSendCleanConfig()
+  const replyEmail = getReplyEmail()
+  const action = input.purpose === 'signup' ? 'complete your community signup' : 'sign in to the community'
+  const subject =
+    input.purpose === 'signup'
+      ? 'Your Humans First community verification code'
+      : 'Your Humans First community sign-in code'
+  const text = [
+    `Your verification code is ${input.code}.`,
+    '',
+    `Use this code to ${action}.`,
+    'It expires in 10 minutes. If you did not request this, you can ignore this email.',
+  ].join('\n')
+  const html = `
+    <div style="font-family:Arial,sans-serif;line-height:1.5;color:#111">
+      <p style="margin:0 0 12px">Your verification code is</p>
+      <p style="margin:0 0 16px;font-size:28px;font-weight:700;letter-spacing:0.18em">${input.code}</p>
+      <p style="margin:0 0 12px">Use this code to ${action}.</p>
+      <p style="margin:0;color:#555">It expires in 10 minutes. If you did not request this, you can ignore this email.</p>
+    </div>
+  `
+
+  await sendViaSendClean({
+    to: input.to,
+    replyTo: replyEmail,
+    subject,
+    text,
+    html,
+  })
+}
+
 async function sendViaSendClean({ to, subject, text, html, replyTo }: SendCleanMailInput) {
   const { ownerId, token, smtpUser, apiHost } = getSendCleanConfig()
   const recipients = (Array.isArray(to) ? to : parseRecipients(to)).map((email) => ({

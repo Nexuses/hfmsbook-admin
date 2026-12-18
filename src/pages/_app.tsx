@@ -29,6 +29,7 @@ import '@/styles/cms-admin.css'
 import '@/styles/cms-editor.css'
 import '@/styles/cms-buttons.css'
 import '@/styles/cms-visual.css'
+import '@/styles/community.css'
 
 export default function App({ Component, pageProps }: AppProps) {
   return (

@@ -35,7 +35,7 @@ body:has(#lit-fests-a){overflow-x:clip}
 #lit-fests-a .lfa-card{position:sticky;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(20px,3vw,40px);
   padding:clamp(12px,1.3vw,16px) clamp(12px,1.3vw,16px) clamp(12px,1.3vw,16px) clamp(24px,3.2vw,44px);border-radius:32px;background:#fff;border:1px solid var(--line);
   box-shadow:0 -14px 40px rgba(0,0,0,.08);
-  transform-origin:50% 0;transform:scale(var(--lfa-s,1));will-change:transform}
+  transform-origin:50% 0;transform:scale(var(--lfa-s,1))}
 /* Rear layers get slightly darker, so the stack reads as receding depth */
 #lit-fests-a .lfa-card:after{content:"";position:absolute;inset:-1px;border-radius:inherit;background:#000;
   opacity:var(--lfa-dim,0);pointer-events:none}

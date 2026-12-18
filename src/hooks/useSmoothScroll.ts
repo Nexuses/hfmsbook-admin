@@ -47,9 +47,9 @@ export function useSmoothScroll(enabled: boolean) {
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016)
       last = now
-      // Slightly softer ease (~120ms feel) for a modern glide without feeling sluggish.
-      current += (target - current) * (1 - Math.exp(-dt * 9.5))
-      if (Math.abs(target - current) < 0.35) current = target
+      // Snappier ease so scroll settles faster and spends fewer frames lerping.
+      current += (target - current) * (1 - Math.exp(-dt * 12.5))
+      if (Math.abs(target - current) < 0.45) current = target
       lastSet = Math.round(current)
       window.scrollTo({ top: current, behavior: 'auto' })
       raf = current === target ? 0 : requestAnimationFrame(tick)

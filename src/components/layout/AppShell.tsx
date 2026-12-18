@@ -32,17 +32,19 @@ export function AppShell({ children }: AppShellProps) {
   const settings = useSiteSettings()
   const isHome = router.pathname === '/'
   const isAdmin = router.pathname.startsWith('/admin')
+  const isCommunity = router.pathname.startsWith('/community')
+  const standaloneChrome = isAdmin || isCommunity
 
-  useScrollProgress(FEATURES.movement && isHome && !isAdmin)
-  useSmoothScroll(!isAdmin)
+  useScrollProgress(FEATURES.movement && isHome && !standaloneChrome)
+  useSmoothScroll(!standaloneChrome)
   useReveal()
   useMagnetic()
   useTiltCard()
-  useNavSpy(isHome && !isAdmin)
+  useNavSpy(isHome && !standaloneChrome)
   useHandHighlightFit()
   useCursorGlow()
 
-  if (isAdmin) {
+  if (standaloneChrome) {
     return <>{children}</>
   }
 

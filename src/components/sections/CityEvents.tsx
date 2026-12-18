@@ -1,6 +1,6 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { CITY_EVENTS, CITY_EVENTS_HEADING, type CityEvent } from '../../data/cityEvents'
+import { CITY_EVENTS_HEADING, resolveCityEvents, type CityEvent } from '../../data/cityEvents'
 import { FEATURES } from '../../data/site'
 import { useModal } from '../../context/ModalContext'
 import { cmsHeadingPick, hasCmsText } from '../../lib/cms/cmsText'
@@ -30,7 +30,7 @@ export function CityEvents({ cmsData }: { cmsData?: CityEventsCmsData } = {}) {
     ledeMore: cmsHeadingPick(headingData, 'ledeMore', CITY_EVENTS_HEADING.ledeMore),
   }
   const showTitle = hasCmsText(heading.titleLead, heading.titleHighlight)
-  const events = Array.isArray(cmsData?.events) ? cmsData.events : CITY_EVENTS
+  const events = resolveCityEvents(cmsData?.events)
   const isScrollingRef = useRef(false)
   const scrollTimerRef = useRef<number | undefined>(undefined)
   const prefersHoverRef = useRef(true)

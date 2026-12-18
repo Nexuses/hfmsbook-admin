@@ -52,9 +52,11 @@
   max-width: none;
   height: clamp(450px, 68vw, 570px);
   margin: 0 auto;
-  transform-style: preserve-3d;
+  perspective: 1100px;
+  perspective-origin: 50% 48%;
   touch-action: pan-y;
   cursor: grab;
+  contain: layout style;
 }
 
 .city-gallery-stage:active {
@@ -67,11 +69,16 @@
   top: 50%;
   width: clamp(280px, 38vw, 360px);
   height: clamp(350px, 54vw, 470px);
-  transform-style: preserve-3d;
   transition:
-    transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 450ms ease;
-  will-change: transform, opacity;
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease;
+  backface-visibility: hidden;
+  contain: layout paint;
+}
+
+.city-gallery-slot.is-far {
+  transition: none;
+  content-visibility: hidden;
 }
 
 .city-gallery-card {
@@ -84,7 +91,6 @@
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.12) inset,
     0 28px 50px -24px rgba(17, 17, 17, 0.55);
-  transform: translateZ(0);
 }
 
 .city-gallery-slot.is-active .city-gallery-card {
@@ -110,13 +116,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.03);
-  transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
-.city-gallery-slot.is-active .city-gallery-photo {
-  transform: scale(1.08);
+.city-gallery-photo-placeholder {
+  display: block;
+  background: #1c1c1c;
 }
 
 .city-gallery-shade {

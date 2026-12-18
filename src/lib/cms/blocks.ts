@@ -235,7 +235,6 @@ export const PAGE_TEMPLATES: Record<CmsPageTemplate, PageTemplateDefinition> = {
       'bookAnimation',
       'cities',
       'litFestsA',
-      'litFestsB',
       'cityEvents',
       'authorHero',
       'mosaic',

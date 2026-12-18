@@ -28,15 +28,19 @@ function showReveals(elements: Element[]) {
 
 /** Re-apply .on after React re-renders overwrite className on interactive elements. */
 function reapplyRevealed() {
-  document.querySelectorAll('.reveal[data-revealed="true"]').forEach((element) => {
-    if (!element.classList.contains('on')) {
-      markRevealed(element)
-    }
+  document.querySelectorAll('.reveal[data-revealed="true"]:not(.on)').forEach((element) => {
+    markRevealed(element)
   })
 }
 
 function revealInViewport() {
-  document.querySelectorAll('.reveal:not(.on)').forEach((element) => {
+  const pending = document.querySelectorAll('.reveal:not(.on)')
+  if (!pending.length) {
+    reapplyRevealed()
+    return false
+  }
+
+  pending.forEach((element) => {
     const group = getRevealGroup(element)
     if (isPostBookRevealSection(group)) return
 
@@ -45,6 +49,7 @@ function revealInViewport() {
     if (visible) showReveals([element])
   })
   reapplyRevealed()
+  return document.querySelectorAll('.reveal:not(.on)').length > 0
 }
 
 function initRevealGroups() {
@@ -110,20 +115,40 @@ export function useReveal() {
 
   useEffect(() => {
     const { defaultObserver, postBookObserver } = initRevealGroups()
+    let raf = 0
+    let scrollListening = true
 
-    const refresh = () => {
-      revealInViewport()
+    const schedule = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        const stillPending = revealInViewport()
+        if (!stillPending && scrollListening) {
+          scrollListening = false
+          window.removeEventListener('scroll', onScroll)
+        }
+      })
     }
 
-    const frame = requestAnimationFrame(refresh)
-
-    const onScroll = () => revealInViewport()
-    const onLoad = () => {
-      revealInViewport()
+    const onScroll = () => schedule()
+    const onLoad = () => schedule()
+    const onResume = () => {
+      if (!scrollListening) {
+        scrollListening = true
+        window.addEventListener('scroll', onScroll, { passive: true })
+      }
+      schedule()
     }
 
+    const frame = requestAnimationFrame(schedule)
+
+    let mutateRaf = 0
     const mutationObserver = new MutationObserver(() => {
-      reapplyRevealed()
+      if (mutateRaf) return
+      mutateRaf = requestAnimationFrame(() => {
+        mutateRaf = 0
+        reapplyRevealed()
+      })
     })
     mutationObserver.observe(document.body, {
       childList: true,
@@ -133,18 +158,20 @@ export function useReveal() {
     })
 
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', revealInViewport)
-    window.addEventListener('hf-book-complete', revealInViewport)
+    window.addEventListener('resize', schedule)
+    window.addEventListener('hf-book-complete', onResume)
     window.addEventListener('load', onLoad)
 
     return () => {
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(raf)
+      cancelAnimationFrame(mutateRaf)
       defaultObserver.disconnect()
       postBookObserver.disconnect()
       mutationObserver.disconnect()
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', revealInViewport)
-      window.removeEventListener('hf-book-complete', revealInViewport)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('hf-book-complete', onResume)
       window.removeEventListener('load', onLoad)
     }
   }, [router.pathname])

@@ -139,3 +139,21 @@ export const CITY_EVENTS: CityEvent[] = [
     isOpen: false,
   },
 ]
+
+/**
+ * Merge CMS events with site defaults. CMS can override/reorder known cities;
+ * any default city missing from a stale CMS payload (e.g. only Paris + Dubai)
+ * is appended so Coming Soon cards still appear.
+ */
+export function resolveCityEvents(cmsEvents?: CityEvent[] | null): CityEvent[] {
+  if (!Array.isArray(cmsEvents) || cmsEvents.length === 0) {
+    return CITY_EVENTS
+  }
+
+  const seen = new Set(cmsEvents.map((event) => event.id).filter(Boolean))
+  const merged = [...cmsEvents]
+  for (const fallback of CITY_EVENTS) {
+    if (!seen.has(fallback.id)) merged.push(fallback)
+  }
+  return merged
+}
